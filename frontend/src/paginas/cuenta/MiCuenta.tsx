@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 interface Usuario {
   id: number;
@@ -52,39 +53,63 @@ export default function MiCuenta() {
     };
   }, []);
 
-  if (cargando) {
-    return <p>Cargando información de la cuenta...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
-  if (!usuario) {
-    return <p>No se encontró información del usuario.</p>;
-  }
-
   return (
-    <section>
-      <h1>Mi cuenta</h1>
+    <section className="cuenta-perfil">
+      <div className="cuenta-perfil__contenedor">
+        <div className="cuenta-perfil__encabezado">
+          <h1>Mi cuenta</h1>
+          <p>Consulta la información asociada a tu cuenta de OPV Drywall.</p>
+        </div>
 
-      <h2>Información personal</h2>
+        {cargando ? (
+          <p className="cuenta-perfil__mensaje" role="status">
+            Cargando información de la cuenta...
+          </p>
+        ) : error ? (
+          <p className="cuenta-auth__error" role="alert">
+            {error}
+          </p>
+        ) : !usuario ? (
+          <p className="cuenta-perfil__mensaje">
+            No se encontró información del usuario.
+          </p>
+        ) : (
+          <div className="cuenta-perfil__tarjeta">
+            <div className="cuenta-perfil__tarjeta-titulo">
+              <h2>Información personal</h2>
+              <p>Datos registrados en tu cuenta</p>
+            </div>
 
-      <p>
-        <strong>Nombre:</strong> {usuario.nombre}
-      </p>
+            <div className="cuenta-perfil__datos">
+              <div className="cuenta-perfil__dato">
+                <span>Nombre completo</span>
+                <strong>{usuario.nombre}</strong>
+              </div>
 
-      <p>
-        <strong>Correo electrónico:</strong> {usuario.correo}
-      </p>
+              <div className="cuenta-perfil__dato">
+                <span>Correo electrónico</span>
+                <strong>{usuario.correo}</strong>
+              </div>
 
-      <p>
-        <strong>Tipo de cuenta:</strong> {usuario.rol}
-      </p>
+              <div className="cuenta-perfil__dato">
+                <span>Tipo de cuenta</span>
+                <strong>
+                  {usuario.rol === 'cliente'
+                    ? 'Cliente'
+                    : 'Administrador'}
+                </strong>
+              </div>
+            </div>
 
-      <Link to="/cuenta/cotizaciones">
-        Ver mis cotizaciones
-      </Link>
+            <Link
+              to="/cuenta/cotizaciones"
+              className="cuenta-perfil__boton"
+            >
+              Ver mis cotizaciones
+            </Link>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

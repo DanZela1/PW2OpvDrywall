@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 interface Cotizacion {
   id: number;
@@ -77,67 +78,92 @@ export default function MisCotizaciones() {
     return `L ${Number(monto).toFixed(2)}`;
   };
 
-  if (cargando) {
-    return <p>Cargando mis cotizaciones...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
   return (
-    <section>
-      <h1>Mis cotizaciones</h1>
+    <section className="cuenta-cotizaciones">
+      <div className="cuenta-cotizaciones__contenedor">
 
-      <p>
-        Aquí puedes consultar las solicitudes de cotización
-        asociadas a tu cuenta.
-      </p>
-
-      {cotizaciones.length === 0 ? (
-        <div>
-          <p>Todavía no tienes cotizaciones registradas.</p>
-          <Link to="/cotizar">Solicitar una cotización</Link>
+        <div className="cuenta-cotizaciones__encabezado">
+          <h1>Mis cotizaciones</h1>
+          <p>
+            Consulta el estado y los detalles de las
+            cotizaciones asociadas a tu cuenta.
+          </p>
         </div>
-      ) : (
-        <div>
-          {cotizaciones.map((cotizacion) => (
-            <article key={cotizacion.id}>
-              <h2>Cotización #{cotizacion.id}</h2>
 
-              <p>
-                <strong>Servicio:</strong> {cotizacion.tipoServicio}
-              </p>
+        {cargando ? (
+          <div className="cuenta-cotizaciones__vacio">
+            <p role="status">Cargando mis cotizaciones...</p>
+          </div>
+        ) : error ? (
+          <p className="cuenta-auth__error" role="alert">
+            {error}
+          </p>
+        ) : cotizaciones.length === 0 ? (
+          <div className="cuenta-cotizaciones__vacio">
+            <h2>No tienes cotizaciones registradas</h2>
+            <p>
+              Todavía no hay solicitudes de cotización
+              asociadas a tu cuenta.
+            </p>
 
-              <p>
-                <strong>Ubicación:</strong> {cotizacion.ubicacion}
-              </p>
+            <Link
+              to="/cotizar"
+              className="cuenta-cotizaciones__boton"
+            >
+              Solicitar una cotización
+            </Link>
+          </div>
+        ) : (
+          <div className="cuenta-cotizaciones__lista">
+            {cotizaciones.map((cotizacion) => (
+              <article
+                key={cotizacion.id}
+                className="cuenta-cotizaciones__tarjeta"
+              >
+                <div className="cuenta-cotizaciones__tarjeta-encabezado">
+                  <div>
+                    <h2>Cotización #{cotizacion.id}</h2>
+                    <p>{cotizacion.tipoServicio}</p>
+                  </div>
 
-              <p>
-                <strong>Descripción:</strong> {cotizacion.descripcion}
-              </p>
+                  <span
+                    className={`cuenta-cotizaciones__estado cuenta-cotizaciones__estado--${cotizacion.estado}`}
+                  >
+                    {nombresEstados[cotizacion.estado]}
+                  </span>
+                </div>
 
-              <p>
-                <strong>Estado:</strong> {nombresEstados[cotizacion.estado]}
-              </p>
+                <div className="cuenta-cotizaciones__datos">
+                  <div className="cuenta-cotizaciones__dato">
+                    <span>Ubicación</span>
+                    <strong>{cotizacion.ubicacion}</strong>
+                  </div>
 
-              <p>
-                <strong>Subtotal:</strong> {mostrarMonto(cotizacion.subtotal)}
-              </p>
+                  <div className="cuenta-cotizaciones__dato">
+                    <span>Subtotal</span>
+                    <strong>{mostrarMonto(cotizacion.subtotal)}</strong>
+                  </div>
 
-              <p>
-                <strong>Impuesto:</strong> {mostrarMonto(cotizacion.impuesto)}
-              </p>
+                  <div className="cuenta-cotizaciones__dato">
+                    <span>Impuesto</span>
+                    <strong>{mostrarMonto(cotizacion.impuesto)}</strong>
+                  </div>
 
-              <p>
-                <strong>Total:</strong> {mostrarMonto(cotizacion.total)}
-              </p>
+                  <div className="cuenta-cotizaciones__dato">
+                    <span>Total</span>
+                    <strong>{mostrarMonto(cotizacion.total)}</strong>
+                  </div>
+                </div>
 
-              <hr />
-            </article>
-          ))}
-        </div>
-      )}
+                <div className="cuenta-cotizaciones__descripcion">
+                  <h3>Descripción del proyecto</h3>
+                  <p>{cotizacion.descripcion}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 export default function OlvidePassword() {
   const [correo, setCorreo] = useState('');
@@ -39,38 +40,67 @@ export default function OlvidePassword() {
   };
 
   return (
-    <section>
-      <h1>Recuperar contraseña</h1>
+    <section className="cuenta-auth">
+      <div className="cuenta-auth__tarjeta">
+        <h1 className="cuenta-auth__titulo">
+          Recuperar contraseña
+        </h1>
 
-      <p>
-        Ingresa tu correo electrónico para recibir
-        un enlace de recuperación de contraseña.
-      </p>
+        <p className="cuenta-auth__descripcion">
+          Ingresa el correo electrónico asociado a tu cuenta
+          y te enviaremos un enlace para restablecer tu contraseña.
+        </p>
 
-      <form onSubmit={recuperarPassword}>
-        <div>
-          <label htmlFor="correo">Correo electrónico</label>
-          <input
-            id="correo"
-            type="email"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
+        <form
+          className="cuenta-auth__formulario"
+          onSubmit={recuperarPassword}
+        >
+          <div className="cuenta-auth__campo">
+            <label htmlFor="correo">
+              Correo electrónico
+            </label>
 
-        <button type="submit" disabled={cargando}>
-          {cargando ? 'Enviando...' : 'Enviar enlace'}
-        </button>
-      </form>
+            <input
+              id="correo"
+              type="email"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              placeholder="ejemplo@correo.com"
+              required
+              autoComplete="email"
+            />
+          </div>
 
-      {mensaje && <p role="status">{mensaje}</p>}
-      {error && <p role="alert">{error}</p>}
+          {error && (
+            <p className="cuenta-auth__error" role="alert">
+              {error}
+            </p>
+          )}
 
-      <p>
-        <Link to="/login">Volver a iniciar sesión</Link>
-      </p>
+          {mensaje && (
+            <p className="cuenta-auth__exito" role="status">
+              {mensaje}
+            </p>
+          )}
+
+          <button
+            className="cuenta-auth__boton"
+            type="submit"
+            disabled={cargando}
+          >
+            {cargando ? 'Enviando...' : 'Enviar enlace'}
+          </button>
+        </form>
+
+        <p className="cuenta-auth__pie">
+          <Link
+            to="/login"
+            className="cuenta-auth__enlace"
+          >
+            Volver a iniciar sesión
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }

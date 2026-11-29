@@ -1,8 +1,9 @@
 
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 interface RespuestaLogin {
   token: string;
@@ -35,8 +36,6 @@ export default function Login() {
         password,
       });
 
-      // Almacenamiento provisional para probar el login.
-      // Después implementaremos la sesión centralizada.
       sessionStorage.setItem('token', respuesta.data.token);
       sessionStorage.setItem(
         'usuario',
@@ -63,40 +62,85 @@ export default function Login() {
   };
 
   return (
-    <main>
-      <h1>Iniciar sesión</h1>
+    <section className="cuenta-auth">
+      <div className="cuenta-auth__tarjeta">
+        <h1 className="cuenta-auth__titulo">
+          Iniciar sesión
+        </h1>
 
-      <form onSubmit={iniciarSesion}>
-        <div>
-          <label htmlFor="correo">Correo electrónico</label>
-          <input
-            id="correo"
-            type="email"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
+        <p className="cuenta-auth__descripcion">
+          Bienvenido a OPV Drywall.
+          Ingresa tus datos para acceder a tu cuenta.
+        </p>
 
-        <div>
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
-        </div>
+        <form
+          className="cuenta-auth__formulario"
+          onSubmit={iniciarSesion}
+        >
+          <div className="cuenta-auth__campo">
+            <label htmlFor="correo">
+              Correo electrónico
+            </label>
 
-        {error && <p role="alert">{error}</p>}
+            <input
+              id="correo"
+              type="email"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              placeholder="ejemplo@correo.com"
+              required
+              autoComplete="email"
+            />
+          </div>
 
-        <button type="submit" disabled={cargando}>
-          {cargando ? 'Iniciando sesión...' : 'Ingresar'}
-        </button>
-      </form>
-    </main>
+          <div className="cuenta-auth__campo">
+            <label htmlFor="password">
+              Contraseña
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Ingresa tu contraseña"
+              required
+              autoComplete="current-password"
+            />
+          </div>
+
+          <Link
+            to="/olvide-password"
+            className="cuenta-auth__recuperar"
+          >
+            ¿Olvidaste tu contraseña?
+          </Link>
+
+          {error && (
+            <p className="cuenta-auth__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            className="cuenta-auth__boton"
+            type="submit"
+            disabled={cargando}
+          >
+            {cargando ? 'Iniciando sesión...' : 'Ingresar'}
+          </button>
+        </form>
+
+        <p className="cuenta-auth__pie">
+          ¿No tienes una cuenta?{' '}
+          <Link
+            to="/registro"
+            className="cuenta-auth__enlace"
+          >
+            Regístrate aquí
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }

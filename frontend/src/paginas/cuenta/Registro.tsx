@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 export default function Registro() {
   const navigate = useNavigate();
@@ -54,70 +55,114 @@ export default function Registro() {
   };
 
   return (
-    <main>
-      <h1>Crear cuenta</h1>
+    <section className="cuenta-auth">
+      <div className="cuenta-auth__tarjeta">
+        <h1 className="cuenta-auth__titulo">
+          Crear cuenta
+        </h1>
 
-      <form onSubmit={registrarUsuario}>
-        <div>
-          <label htmlFor="nombre">Nombre completo</label>
-          <input
-            id="nombre"
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            required
-            autoComplete="name"
-          />
-        </div>
+        <p className="cuenta-auth__descripcion">
+          Regístrate en OPV Drywall para solicitar
+          cotizaciones y dar seguimiento a tus proyectos.
+        </p>
 
-        <div>
-          <label htmlFor="correo">Correo electrónico</label>
-          <input
-            id="correo"
-            type="email"
-            value={correo}
-            onChange={(e) => setCorreo(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
+        <form
+          className="cuenta-auth__formulario"
+          onSubmit={registrarUsuario}
+        >
+          <div className="cuenta-auth__campo">
+            <label htmlFor="nombre">
+              Nombre completo
+            </label>
 
-        <div>
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={6}
-            maxLength={72}
-            required
-            autoComplete="new-password"
-          />
-        </div>
+            <input
+              id="nombre"
+              type="text"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="Ingresa tu nombre completo"
+              required
+              autoComplete="name"
+            />
+          </div>
 
-        <div>
-          <label htmlFor="confirmarPassword">Confirmar contraseña</label>
-          <input
-            id="confirmarPassword"
-            type="password"
-            value={confirmarPassword}
-            onChange={(e) => setConfirmarPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-        </div>
+          <div className="cuenta-auth__campo">
+            <label htmlFor="correo">
+              Correo electrónico
+            </label>
 
-        {error && <p role="alert">{error}</p>}
+            <input
+              id="correo"
+              type="email"
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              placeholder="ejemplo@correo.com"
+              required
+              autoComplete="email"
+            />
+          </div>
 
-        <button type="submit" disabled={cargando}>
-          {cargando ? 'Registrando...' : 'Crear cuenta'}
-        </button>
-      </form>
+          <div className="cuenta-auth__campo">
+            <label htmlFor="password">
+              Contraseña
+            </label>
 
-      <p>
-        ¿Ya tienes una cuenta? <Link to="/login">Iniciar sesión</Link>
-      </p>
-    </main>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Ingresa una contraseña"
+              minLength={6}
+              maxLength={72}
+              required
+              autoComplete="new-password"
+            />
+          </div>
+
+          <div className="cuenta-auth__campo">
+            <label htmlFor="confirmarPassword">
+              Confirmar contraseña
+            </label>
+
+            <input
+              id="confirmarPassword"
+              type="password"
+              value={confirmarPassword}
+              onChange={(e) => setConfirmarPassword(e.target.value)}
+              placeholder="Confirma tu contraseña"
+              minLength={6}
+              maxLength={72}
+              required
+              autoComplete="new-password"
+            />
+          </div>
+
+          {error && (
+            <p className="cuenta-auth__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            className="cuenta-auth__boton"
+            type="submit"
+            disabled={cargando}
+          >
+            {cargando ? 'Registrando...' : 'Crear cuenta'}
+          </button>
+        </form>
+
+        <p className="cuenta-auth__pie">
+          ¿Ya tienes una cuenta?{' '}
+          <Link
+            to="/login"
+            className="cuenta-auth__enlace"
+          >
+            Iniciar sesión
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }

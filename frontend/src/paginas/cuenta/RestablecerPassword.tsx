@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/cliente';
+import './Cuenta.less';
 
 export default function RestablecerPassword() {
   const location = useLocation();
@@ -67,74 +68,115 @@ export default function RestablecerPassword() {
     }
   };
 
-  return (
-    <section>
-      <h1>Nueva contraseña</h1>
+
+return (
+  <section className="cuenta-auth">
+    <div className="cuenta-auth__tarjeta">
+      <h1 className="cuenta-auth__titulo">
+        Nueva contraseña
+      </h1>
 
       {!token ? (
-        <div>
-          <p>
+        <>
+          <p className="cuenta-auth__error" role="alert">
             El enlace de recuperación es inválido o no contiene un token.
           </p>
-          <Link to="/olvide-password">
-            Solicitar otro enlace
-          </Link>
-        </div>
+
+          <p className="cuenta-auth__pie">
+            <Link
+              to="/olvide-password"
+              className="cuenta-auth__enlace"
+            >
+              Solicitar otro enlace
+            </Link>
+          </p>
+        </>
       ) : completado ? (
-        <div>
-          <p role="status">{mensaje}</p>
-          <Link to="/login">Iniciar sesión</Link>
-        </div>
-      ) : (
         <>
-          <p>
-            Ingresa tu nueva contraseña para recuperar el acceso
-            a tu cuenta.
+          <p className="cuenta-auth__exito" role="status">
+            {mensaje}
           </p>
 
-          <form onSubmit={restablecerPassword}>
-            <div>
+          <p className="cuenta-auth__pie">
+            <Link to="/login" className="cuenta-auth__enlace">
+              Iniciar sesión
+            </Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="cuenta-auth__descripcion">
+            Ingresa tu nueva contraseña para recuperar
+            el acceso a tu cuenta de OPV Drywall.
+          </p>
+
+          <form
+            className="cuenta-auth__formulario"
+            onSubmit={restablecerPassword}
+          >
+            <div className="cuenta-auth__campo">
               <label htmlFor="password">
                 Nueva contraseña
               </label>
+
               <input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Ingresa tu nueva contraseña"
+                minLength={6}
+                maxLength={72}
                 required
                 autoComplete="new-password"
               />
             </div>
 
-            <div>
+            <div className="cuenta-auth__campo">
               <label htmlFor="confirmarPassword">
                 Confirmar nueva contraseña
               </label>
+
               <input
                 id="confirmarPassword"
                 type="password"
                 value={confirmarPassword}
                 onChange={(e) => setConfirmarPassword(e.target.value)}
+                placeholder="Confirma tu nueva contraseña"
+                minLength={6}
+                maxLength={72}
                 required
                 autoComplete="new-password"
               />
             </div>
 
-            <button type="submit" disabled={cargando}>
+            {error && (
+              <p className="cuenta-auth__error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              className="cuenta-auth__boton"
+              type="submit"
+              disabled={cargando}
+            >
               {cargando ? 'Restableciendo...' : 'Guardar contraseña'}
             </button>
           </form>
 
-          {error && <p role="alert">{error}</p>}
-
-          <p>
-            <Link to="/olvide-password">
+          <p className="cuenta-auth__pie">
+            <Link
+              to="/olvide-password"
+              className="cuenta-auth__enlace"
+            >
               Solicitar otro enlace
             </Link>
           </p>
         </>
       )}
-    </section>
-  );
+    </div>
+  </section>
+);
+
 }
