@@ -6,7 +6,8 @@ import crearCrud from '../utils/crudFactory';
 import h from '../utils/asyncHandler';
 import { buscarOCrearCliente } from '../utils/clientes';
 import { guardarDetalle } from '../utils/cotizaciones';
-import { notificarCambioEstado, notificarNuevaCotizacion } from '../utils/notificaciones';
+import { crearProyecto } from '../utils/proyectos';
+import { notificarCambioEstado, notificarNuevaCotizacion, notificarProyectoCreado } from '../utils/notificaciones';
 
 const { Cotizacion, CotizacionHistorial, CotizacionDetalle, Cliente, Proyecto, Usuario, sequelize } = models;
 
@@ -77,11 +78,12 @@ const crear = h(async (req, res) => {
 //  1. bloquea la fila de la cotización (FOR UPDATE) para que dos admins no la cambien a la vez
 //  2. valida que el cambio esté permitido en el flujo (TRANSICIONES)
 //  3. actualiza el estado y escribe el historial
+//  4. si el nuevo estado es "aceptada", crea el proyecto (código OPV-AÑO-NNNN) en la MISMA transacción
 // Si cualquier paso falla se hace ROLLBACK y no queda nada a medias.
 const cambiarEstado = h(async (req, res) => {
   const { estado, comentario } = matchedData(req, { locations: ['body'] });
 
-  const { cotizacion, estadoAnterior } = await sequelize.transaction(async (t) => {
+  const { cotizacion, estadoAnterior, proyecto, proyectoNuevo } = await sequelize.transaction(async (t) => {
     const actual = await Cotizacion.findByPk(req.params.id, { transaction: t, lock: t.LOCK.UPDATE });
     if (!actual) throw new ApiError(404, 'No se encontró la cotización indicada');
 
@@ -108,13 +110,40 @@ const cambiarEstado = h(async (req, res) => {
       },
       { transaction: t },
     );
-    return { cotizacion: actual, estadoAnterior: anterior };
+
+    // Aceptar una cotización crea su proyecto. Si ya tenía uno (creado a mano antes), se reutiliza.
+    let proyecto = null;
+    let proyectoNuevo = false;
+    if (estado === 'aceptada') {
+      proyecto = await Proyecto.findOne({ where: { cotizacionId: actual.id }, transaction: t });
+      if (!proyecto) {
+        proyecto = await crearProyecto(
+          { clienteCorreo: actual.correo, cotizacionId: actual.id },
+          req.user!.id,
+          `Proyecto creado al aceptar la cotización #${actual.id}`,
+          t,
+        );
+        proyectoNuevo = true;
+      }
+    }
+    return { cotizacion: actual, estadoAnterior: anterior, proyecto, proyectoNuevo };
   });
 
-  // Ya con COMMIT hecho: se avisa al cliente en segundo plano
-  notificarCambioEstado(cotizacion, estado, comentario);
+  // Ya con COMMIT hecho, se avisa al cliente en segundo plano.
+  // Si nació un proyecto, el cliente recibe UN solo correo: la aceptación junto con su código de seguimiento.
+  if (proyecto && proyectoNuevo) {
+    notificarProyectoCreado(proyecto, { nombre: cotizacion.nombre, cotizacionId: cotizacion.id, aceptada: true, comentario });
+  } else {
+    notificarCambioEstado(cotizacion, estado, comentario);
+  }
 
-  res.json({ id: cotizacion.id, estadoAnterior, estado: cotizacion.estado, comentario: comentario || null });
+  res.json({
+    id: cotizacion.id,
+    estadoAnterior,
+    estado: cotizacion.estado,
+    comentario: comentario || null,
+    proyecto: proyecto ? { id: proyecto.id, codigo: proyecto.codigo, estado: proyecto.estado } : null,
+  });
 });
 
 // GET /:id/historial: línea de tiempo de la cotización (solo admin)
