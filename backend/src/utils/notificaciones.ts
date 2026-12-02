@@ -9,6 +9,9 @@ const destinoAdmin = (): string | undefined => process.env.CORREO_ADMIN || proce
 // Dirección del sitio web, para los enlaces de los correos (ej. recuperar contraseña)
 const urlSitio = (): string => (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
+// Dirección de la app React (donde está la pantalla "Consultar proyecto"). APP_URL en .env; por defecto el puerto de desarrollo.
+const urlApp = (): string => (process.env.APP_URL || 'http://localhost:5174').replace(/\/+$/, '');
+
 // ---------------------------------------------------------------------------
 // Usuarios
 // ---------------------------------------------------------------------------
@@ -136,6 +139,16 @@ export function notificarCambioEstado(
 // Contacto y testimonios (avisos para el administrador)
 // ---------------------------------------------------------------------------
 export function notificarContacto(m: { nombre: string; correo: string; mensaje: string }): void {
+  // Acuse de recibo para quien escribió
+  const acuse = construirCorreo({
+    titulo: 'Recibimos tu mensaje',
+    saludo: `Hola ${m.nombre},`,
+    parrafos: ['Gracias por escribirnos. Recibimos tu mensaje y te responderemos lo antes posible.'],
+    datos: [['Tu mensaje', m.mensaje]],
+  });
+  enviarEnSegundoPlano({ para: m.correo, asunto: 'Recibimos tu mensaje - OPV Drywall', texto: acuse.texto, html: acuse.html });
+
+  // Aviso para el equipo
   const admin = destinoAdmin();
   if (!admin) return;
   const { html, texto } = construirCorreo({
@@ -155,4 +168,88 @@ export function notificarNuevoTestimonio(t: { id: number; nombre: string; texto:
     datos: [['Número', String(t.id)], ['Nombre', t.nombre], ['Testimonio', t.texto]],
   });
   enviarEnSegundoPlano({ para: admin, asunto: `Testimonio #${t.id} pendiente de aprobación`, texto, html });
+}
+
+// ---------------------------------------------------------------------------
+// Proyectos
+// ---------------------------------------------------------------------------
+// Enlace a la pantalla "Consultar proyecto" con el correo y el código ya escritos (ConsultaProyecto.tsx los lee)
+const enlaceConsulta = (p: { codigo: string; clienteCorreo: string }): string =>
+  `${urlApp()}/#/consulta?correo=${encodeURIComponent(p.clienteCorreo)}&codigo=${encodeURIComponent(p.codigo)}`;
+
+const TEXTO_ESTADO_PROYECTO: Record<string, string> = {
+  'Cotización enviada': 'está registrado y pronto nos pondremos en contacto para coordinar el inicio',
+  'En ejecución': 'ya está en ejecución: nuestro equipo comenzó los trabajos',
+  Finalizado: 'fue finalizado. ¡Gracias por confiar en OPV Drywall!',
+};
+
+// Le da al cliente su código de seguimiento. Se usa al crear un proyecto (a mano o al aceptar una cotización).
+export function notificarProyectoCreado(
+  p: { codigo: string; clienteCorreo: string; estado: string },
+  o: { nombre?: string; cotizacionId?: number; aceptada?: boolean; comentario?: string | null } = {},
+): void {
+  const { html, texto } = construirCorreo({
+    titulo: o.aceptada ? 'Tu cotización fue aceptada' : 'Tu proyecto ya está registrado',
+    saludo: o.nombre ? `Hola ${o.nombre},` : 'Hola,',
+    parrafos: [
+      o.aceptada
+        ? `Tu cotización #${o.cotizacionId} fue aceptada. ¡Gracias por confiar en OPV Drywall! Ya registramos tu proyecto.`
+        : 'Registramos tu proyecto en OPV Drywall.',
+      ...(o.comentario ? [`Comentario del equipo: ${o.comentario}`] : []),
+      'Con este código y el correo donde recibes este mensaje puedes consultar el avance de tu proyecto cuando quieras. Guárdalo.',
+    ],
+    datos: [['Código del proyecto', p.codigo], ['Correo registrado', p.clienteCorreo], ['Estado', p.estado]],
+    boton: { texto: 'Consultar mi proyecto', url: enlaceConsulta(p) },
+  });
+  enviarEnSegundoPlano({ para: p.clienteCorreo, asunto: `Tu proyecto ${p.codigo} - OPV Drywall`, texto, html });
+}
+
+// Avisa al cliente cuando el proyecto cambia de estado
+export function notificarCambioEstadoProyecto(
+  p: { codigo: string; clienteCorreo: string; estado: string },
+  comentario?: string | null,
+): void {
+  const { html, texto } = construirCorreo({
+    titulo: `Actualización de tu proyecto ${p.codigo}`,
+    saludo: 'Hola,',
+    parrafos: [
+      `Tu proyecto ${p.codigo} ${TEXTO_ESTADO_PROYECTO[p.estado] ?? `cambió a "${p.estado}"`}.`,
+      ...(comentario ? [`Comentario del equipo: ${comentario}`] : []),
+    ],
+    boton: { texto: 'Ver el seguimiento', url: enlaceConsulta(p) },
+  });
+  enviarEnSegundoPlano({ para: p.clienteCorreo, asunto: `Tu proyecto ${p.codigo} fue actualizado`, texto, html });
+}
+
+// ---------------------------------------------------------------------------
+// Postulaciones de trabajo
+// ---------------------------------------------------------------------------
+export function notificarNuevaPostulacion(p: { id: number; nombre: string; correo: string; telefono: string; experiencia?: string | null; cv?: string | null }): void {
+  // Confirmación para quien se postuló
+  const confirmacion = construirCorreo({
+    titulo: 'Recibimos tu postulación',
+    saludo: `Hola ${p.nombre},`,
+    parrafos: [
+      'Gracias por tu interés en formar parte de OPV Drywall. Recibimos tu postulación.',
+      'Si tu perfil encaja con lo que necesitamos, nos pondremos en contacto contigo.',
+    ],
+  });
+  enviarEnSegundoPlano({ para: p.correo, asunto: 'Recibimos tu postulación - OPV Drywall', texto: confirmacion.texto, html: confirmacion.html });
+
+  // Aviso para el equipo (el CV no se adjunta: se descarga desde el panel con sesión de administrador)
+  const admin = destinoAdmin();
+  if (!admin) return;
+  const aviso = construirCorreo({
+    titulo: 'Nueva postulación de trabajo',
+    parrafos: ['Alguien se postuló desde el sitio. Puedes revisarla y descargar su CV desde el panel de administración.'],
+    datos: [
+      ['Número', String(p.id)],
+      ['Nombre', p.nombre],
+      ['Correo', p.correo],
+      ['Teléfono', p.telefono],
+      ['Experiencia', p.experiencia || 'No indicada'],
+      ['CV adjunto', p.cv ? 'Sí' : 'No'],
+    ],
+  });
+  enviarEnSegundoPlano({ para: admin, asunto: `Nueva postulación #${p.id}: ${p.nombre}`, texto: aviso.texto, html: aviso.html });
 }
