@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import Footer from './Footer';
 
 interface Usuario {
   id: number;
