@@ -2,10 +2,23 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/cliente';
 import ErrorCampo from '../../componentes/ErrorCampo';
-import { mensajeError, type Proyecto } from '../../tipos';
+import { mensajeError, ESTADOS_PROYECTO } from '../../tipos';
 
-// Lo que se muestra del proyecto consultado
-type ProyectoConsulta = Partial<Pick<Proyecto, 'codigo' | 'estado' | 'notas'>>;
+// Un paso de la línea de tiempo: cuándo cambió el estado y el comentario que dejó el equipo
+interface Paso {
+  estado: string;
+  fecha: string;
+  comentario: string | null;
+}
+
+// Lo que devuelve POST /proyectos/consulta (nunca incluye las notas internas)
+interface ProyectoConsulta {
+  codigo: string;
+  estado: string;
+  ultimaActualizacion?: string;
+  historial?: Paso[];
+  contacto?: string;
+}
 
 interface Datos {
   correo: string;
@@ -21,8 +34,10 @@ function validar(d: Datos): Errores {
   return e;
 }
 
+const fecha = (iso: string) => new Date(iso).toLocaleString('es-HN', { dateStyle: 'medium', timeStyle: 'short' });
+
 export default function ConsultaProyecto() {
-  // Los enlaces de los correos pueden traer los datos:  /#/consulta?correo=...&codigo=...
+  // Los enlaces de los correos traen los datos:  /#/consulta?correo=...&codigo=...
   const [params] = useSearchParams();
   const [datos, setDatos] = useState<Datos>({
     correo: params.get('correo') ?? '',
@@ -54,7 +69,7 @@ export default function ConsultaProyecto() {
     try {
       const { data } = await api.post<ProyectoConsulta>('/proyectos/consulta', {
         correo: datos.correo.trim(),
-        codigo: datos.codigo.trim(),
+        codigo: datos.codigo.trim().toUpperCase(),
       });
       setResultado(data);
     } catch (e) {
@@ -64,6 +79,10 @@ export default function ConsultaProyecto() {
       setConsultando(false);
     }
   }
+
+  const etapaActual = resultado ? ESTADOS_PROYECTO.findIndex((s) => s === resultado.estado) : -1;
+  // Del más reciente al más antiguo
+  const pasos = [...(resultado?.historial ?? [])].reverse();
 
   return (
     <div className="main-reg">
@@ -96,7 +115,39 @@ export default function ConsultaProyecto() {
           <div role="status" style={{ marginTop: 15, textAlign: 'center' }}>
             <p><strong>Código:</strong> {resultado.codigo}</p>
             <p><strong>Estado:</strong> {resultado.estado}</p>
-            {resultado.notas && <p><strong>Notas:</strong> {resultado.notas}</p>}
+            {resultado.ultimaActualizacion && <p><small>Última actualización: {fecha(resultado.ultimaActualizacion)}</small></p>}
+
+            {/* Las tres etapas: las ya cumplidas en verde y la actual resaltada */}
+            <ol style={{ display: 'flex', gap: 6, listStyle: 'none', padding: 0, margin: '12px 0' }}>
+              {ESTADOS_PROYECTO.map((e, i) => (
+                <li
+                  key={e}
+                  style={{
+                    flex: 1, padding: '6px 4px', borderRadius: 6, fontSize: '.9rem',
+                    background: i < etapaActual ? '#cfe8d5' : i === etapaActual ? '#1f3a5f' : '#eee',
+                    color: i === etapaActual ? '#fff' : i < etapaActual ? '#1e6b34' : '#666',
+                    fontWeight: i === etapaActual ? 600 : 400,
+                  }}
+                >
+                  {e}
+                </li>
+              ))}
+            </ol>
+
+            {pasos.length > 0 && (
+              <>
+                <h3 style={{ margin: '16px 0 6px' }}>Avance</h3>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: 'left', borderLeft: '3px solid #1f3a5f' }}>
+                  {pasos.map((p, i) => (
+                    <li key={i} style={{ padding: '4px 0 10px 12px' }}>
+                      <strong>{p.estado}</strong> <small>{fecha(p.fecha)}</small>
+                      {p.comentario && <p style={{ margin: '2px 0 0' }}>{p.comentario}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {resultado.contacto && <p><small>¿Dudas? Escríbenos a {resultado.contacto}</small></p>}
           </div>
         )}
       </div>
