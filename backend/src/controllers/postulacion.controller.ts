@@ -6,6 +6,7 @@ import ApiError from '../utils/ApiError';
 import crearCrud from '../utils/crudFactory';
 import h from '../utils/asyncHandler';
 import { CARPETA_CV, borrarCV } from '../middlewares/subida';
+import { notificarNuevaPostulacion } from '../utils/notificaciones';
 
 const { Postulacion } = models;
 
@@ -22,6 +23,14 @@ const crud = crearCrud(Postulacion, {
   },
   // Al eliminar la postulación, también se elimina su CV del disco
   antesDeEliminar: (_req, registro) => borrarCV(registro.cv),
+});
+
+// POST / (público): guarda la postulación (y su CV), confirma al postulante y avisa al equipo por correo en segundo plano
+const crear = h(async (req, res) => {
+  const datos = matchedData(req, { locations: ['body'] });
+  const creada = await Postulacion.create({ ...datos, ...(req.file && { cv: req.file.filename }) });
+  notificarNuevaPostulacion(creada);
+  res.status(201).json(await crud.buscar(creada.id));
 });
 
 // GET /:id/cv: descarga el CV (solo administradores)
@@ -42,4 +51,4 @@ const cambiarEstado = h(async (req, res) => {
   res.json({ id: postulacion.id, estado: postulacion.estado });
 });
 
-export default Object.assign(crud, { cambiarEstado, descargarCV });
+export default Object.assign(crud, { crear, cambiarEstado, descargarCV });

@@ -50,6 +50,35 @@ const router = Router();
  *         updatedAt:
  *           type: string
  *           format: date-time
+ *     ProyectoHistorial:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *         proyectoId:
+ *           type: integer
+ *         estadoAnterior:
+ *           type: string
+ *           nullable: true
+ *           description: null en la fila inicial (cuando se crea el proyecto)
+ *         estadoNuevo:
+ *           type: string
+ *           example: En ejecución
+ *         comentario:
+ *           type: string
+ *           nullable: true
+ *           description: El cliente lo ve al consultar su proyecto
+ *         autor:
+ *           type: object
+ *           nullable: true
+ *           properties:
+ *             id:
+ *               type: integer
+ *             nombre:
+ *               type: string
+ *         createdAt:
+ *           type: string
+ *           format: date-time
  */
 
 /**
@@ -92,6 +121,22 @@ const router = Router();
  *                 ultimaActualizacion:
  *                   type: string
  *                   format: date-time
+ *                 historial:
+ *                   type: array
+ *                   description: Línea de tiempo del proyecto (del más antiguo al más reciente)
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       estado:
+ *                         type: string
+ *                         example: En ejecución
+ *                       fecha:
+ *                         type: string
+ *                         format: date-time
+ *                       comentario:
+ *                         type: string
+ *                         nullable: true
+ *                         example: Se inició la instalación de la estructura.
  *                 contacto:
  *                   type: string
  *                   example: opvdrywall@gmail.com
@@ -199,10 +244,44 @@ router.get('/:id', auth, soloAdmin, v.id, validar, c.obtener);
 
 /**
  * @swagger
+ * /proyectos/{id}/historial:
+ *   get:
+ *     summary: Ver el historial de seguimiento de un proyecto (solo admin)
+ *     tags: [Proyectos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Línea de tiempo del proyecto, de la más antigua a la más reciente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/ProyectoHistorial'
+ *       400:
+ *         description: ID inválido
+ *       401:
+ *         description: Token ausente o inválido
+ *       403:
+ *         description: No tiene permisos de administrador
+ *       404:
+ *         description: Proyecto no encontrado
+ */
+router.get('/:id/historial', auth, soloAdmin, v.id, validar, c.historial);
+
+/**
+ * @swagger
  * /proyectos:
  *   post:
  *     summary: Crear un proyecto (solo admin)
- *     description: Si se envía `cotizacionId`, la cotización debe existir. Si no se envía, `clienteCorreo` es obligatorio.
+ *     description: Si se envía `cotizacionId`, la cotización debe existir. Si no se envía, `clienteCorreo` es obligatorio. Genera el código, abre el historial y envía el código al cliente por correo. Aceptar una cotización también crea su proyecto automáticamente (PATCH /cotizaciones/{id}/estado).
  *     tags: [Proyectos]
  *     security:
  *       - bearerAuth: []
@@ -229,6 +308,11 @@ router.get('/:id', auth, soloAdmin, v.id, validar, c.obtener);
  *                 type: string
  *                 maxLength: 1000
  *                 example: Cliente solicita iniciar la próxima semana.
+ *               comentario:
+ *                 type: string
+ *                 maxLength: 500
+ *                 description: Se guarda en la primera fila del historial (el cliente lo ve)
+ *                 example: Proyecto creado
  *     responses:
  *       201:
  *         description: Proyecto creado
@@ -252,6 +336,7 @@ router.post('/', auth, soloAdmin, v.crear, validar, c.crear);
  * /proyectos/{id}:
  *   put:
  *     summary: Actualizar un proyecto (solo admin, al menos un campo)
+ *     description: Si cambia el estado, se guarda en el historial y se avisa al cliente por correo.
  *     tags: [Proyectos]
  *     security:
  *       - bearerAuth: []
@@ -280,6 +365,11 @@ router.post('/', auth, soloAdmin, v.crear, validar, c.crear);
  *                 type: string
  *                 maxLength: 1000
  *                 example: Se inició la instalación.
+ *               comentario:
+ *                 type: string
+ *                 maxLength: 500
+ *                 description: Avance visible para el cliente. Se guarda en el historial al cambiar el estado o al enviar solo un comentario.
+ *                 example: Se terminó la estructura de la sala.
  *     responses:
  *       200:
  *         description: Proyecto actualizado

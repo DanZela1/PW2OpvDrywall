@@ -427,7 +427,7 @@ router.put('/:id', auth, soloAdmin, v.actualizar, validar, c.actualizar);
  *     description: |
  *       Bloquea la cotización, valida el flujo y guarda el cambio junto con su historial en una sola transacción (si algo falla, no se guarda nada).
  *       Flujo permitido: pendiente → en_revision | enviada | rechazada; en_revision → enviada | rechazada; enviada → aceptada | rechazada; rechazada → pendiente; aceptada es final.
- *       Al terminar se avisa al cliente por correo.
+ *       Al aceptar una cotización se crea su proyecto (código OPV-AÑO-NNNN) en la misma transacción y el cliente recibe un solo correo con la aceptación y el código. En los demás estados se avisa al cliente por correo.
  *     tags: [Cotizaciones]
  *     security:
  *       - bearerAuth: []
@@ -474,6 +474,19 @@ router.put('/:id', auth, soloAdmin, v.actualizar, validar, c.actualizar);
  *                   type: string
  *                   nullable: true
  *                   example: Revisando medidas con el cliente
+ *                 proyecto:
+ *                   type: object
+ *                   nullable: true
+ *                   description: Solo al aceptar la cotización; null en los demás estados
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                     codigo:
+ *                       type: string
+ *                       example: OPV-2026-0001
+ *                     estado:
+ *                       type: string
+ *                       example: Cotización enviada
  *       400:
  *         description: Estado inválido
  *       401:

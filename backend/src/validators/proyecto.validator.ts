@@ -26,10 +26,12 @@ export const crear = [
     .exists({ values: 'null' }).withMessage('clienteCorreo es obligatorio si no se indica cotizacionId'),
   enumerado('estado', ESTADOS, { requerido: false }),
   texto('notas', { max: 1000, requerido: false }),
+  texto('comentario', { max: 500, requerido: false }),
 ];
 export const actualizar = [
   ...idRegla, alMenosUnCampo,
   correo('clienteCorreo', { requerido: false }), enumerado('estado', ESTADOS, { requerido: false }),
   texto('notas', { max: 1000, requerido: false }),
+  texto('comentario', { max: 500, requerido: false }),
 ];
 export const consulta = [correo('correo'), texto('codigo', { max: 20 })];
