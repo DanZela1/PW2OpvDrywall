@@ -1,0 +1,520 @@
+
+/* ==================================================
+   OPV DRYWALL - ESTILOS DE CUENTA
+   ================================================== */
+
+@cuenta-fondo: #f4f4f4;
+@cuenta-blanco: #ffffff;
+@cuenta-texto: #222222;
+@cuenta-secundario: #555555;
+@cuenta-borde: #cccccc;
+@cuenta-acento: #000000;
+
+.cuenta-auth {
+  min-height: 75vh;
+  padding: 65px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: @cuenta-fondo;
+
+  &__tarjeta {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    background-color: @cuenta-blanco;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.09);
+  }
+
+  &__titulo {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    color: @cuenta-texto;
+    margin-bottom: 10px;
+  }
+
+  &__descripcion {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-align: center;
+    color: @cuenta-secundario;
+    margin-bottom: 30px;
+  }
+
+  &__formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: @cuenta-texto;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: @cuenta-texto;
+      background-color: @cuenta-blanco;
+      border: 1px solid @cuenta-borde;
+      border-radius: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+
+      &:focus {
+        outline: none;
+        border-color: @cuenta-acento;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  &__recuperar {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: right;
+    color: @cuenta-texto;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__boton {
+    width: 100%;
+    padding: 14px 20px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    color: @cuenta-blanco;
+    background-color: @cuenta-texto;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+
+    &:hover:not(:disabled) {
+      background-color: @cuenta-acento;
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__error {
+    padding: 12px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: #b42318;
+    background-color: #fff1f0;
+    border-radius: 8px;
+  }
+
+  &__exito {
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    text-align: center;
+    color: #176534;
+    background-color: #eaf7ee;
+    border: 1px solid #b6dfc3;
+    border-radius: 8px;
+  }
+
+
+  &__pie {
+    margin-top: 25px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: @cuenta-secundario;
+  }
+
+  &__enlace {
+    color: @cuenta-texto;
+    font-weight: 700;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .cuenta-auth {
+    min-height: 65vh;
+    padding: 35px 15px;
+
+    &__tarjeta {
+      padding: 30px 22px;
+    }
+
+    &__titulo {
+      font-size: 1.7rem;
+    }
+  }
+}
+
+/* ==================================================
+   OPV DRYWALL - MI CUENTA
+   ================================================== */
+
+.cuenta-perfil {
+  min-height: 75vh;
+  padding: 65px 20px;
+  background-color: #f4f4f4;
+
+  &__contenedor {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  &__encabezado {
+    margin-bottom: 30px;
+    text-align: center;
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #555555;
+    }
+  }
+
+  &__tarjeta {
+    background-color: #ffffff;
+    border-radius: 18px;
+    padding: 35px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.09);
+  }
+
+  &__tarjeta-titulo {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eeeeee;
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: left;
+      color: #222222;
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: #555555;
+    }
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+  }
+
+  &__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #555555;
+    }
+
+    strong {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #222222;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__boton {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    padding: 13px 28px;
+    border-radius: 50px;
+    background-color: #222222;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.2s, transform 0.2s;
+
+    &:hover {
+      background-color: #000000;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+  }
+
+  &__mensaje {
+    padding: 25px;
+    text-align: center;
+    background-color: #ffffff;
+    border-radius: 12px;
+    color: #555555;
+  }
+}
+
+@media (max-width: 600px) {
+  .cuenta-perfil {
+    padding: 35px 15px;
+
+    &__encabezado h1 {
+      font-size: 1.7rem;
+    }
+
+    &__tarjeta {
+      padding: 25px 20px;
+    }
+
+    &__datos {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    &__boton {
+      width: 100%;
+    }
+  }
+}
+
+/* ==================================================
+   OPV DRYWALL - MIS COTIZACIONES
+   ================================================== */
+
+.cuenta-cotizaciones {
+  min-height: 75vh;
+  padding: 65px 20px;
+  background-color: #f4f4f4;
+
+  &__contenedor {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+  }
+
+  &__encabezado {
+    text-align: center;
+    margin-bottom: 35px;
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #555555;
+    }
+  }
+
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+
+  &__tarjeta {
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.09);
+  }
+
+  &__tarjeta-encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eeeeee;
+
+    h2 {
+      font-size: 1.35rem;
+      text-align: left;
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: #555555;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__estado {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    &--pendiente {
+      background: #fff4d6;
+      color: #805800;
+    }
+
+    &--en_revision {
+      background: #e5f0ff;
+      color: #1756a9;
+    }
+
+    &--enviada {
+      background: #e8e7ff;
+      color: #4132a0;
+    }
+
+    &--aceptada {
+      background: #e6f5eb;
+      color: #176534;
+    }
+
+    &--rechazada {
+      background: #fde8e8;
+      color: #a52626;
+    }
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 25px;
+  }
+
+  &__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+
+    span {
+      font-size: 0.85rem;
+      color: #555555;
+    }
+
+    strong {
+      font-size: 1rem;
+      color: #222222;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__descripcion {
+    border-top: 1px solid #eeeeee;
+    padding-top: 20px;
+
+    h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #222222;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #555555;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__vacio {
+    padding: 55px 30px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.09);
+    text-align: center;
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+    }
+
+    p {
+      color: #555555;
+      margin-bottom: 25px;
+    }
+  }
+
+  &__boton {
+    display: inline-block;
+    padding: 13px 28px;
+    border-radius: 50px;
+    background-color: #222222;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color 0.2s;
+
+    &:hover {
+      color: #ffffff;
+      background-color: #000000;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .cuenta-cotizaciones {
+    padding: 35px 15px;
+
+    &__encabezado h1 {
+      font-size: 1.7rem;
+    }
+
+    &__tarjeta {
+      padding: 25px 20px;
+    }
+
+    &__tarjeta-encabezado {
+      flex-direction: column;
+    }
+
+    &__datos {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    &__vacio {
+      padding: 35px 20px;
+    }
+
+    &__boton {
+      width: 100%;
+      max-width: 320px;
+    }
+  }
+}
