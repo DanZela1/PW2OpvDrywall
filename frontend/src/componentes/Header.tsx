@@ -10,6 +10,7 @@ const enlaces = [
   { a: '/fotos', texto: 'Galería' },
   { a: '/opiniones', texto: 'Testimonios' },
   { a: '/cotizar', texto: 'Cotizar' },
+  { a: '/consulta', texto: 'Consultar proyecto' },
   { a: '/faq', texto: 'Preguntas frecuentes' },
   { a: '/postular', texto: 'Trabaja con nosotros' },
   { a: '/contacto', texto: 'Contacto' },
