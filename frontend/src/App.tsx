@@ -1,7 +1,9 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './componentes/Layout';
-import PaginaVacia from './componentes/PaginaVacia';
 import RutaProtegida from './componentes/RutaProtegida';
+import PublicasInicio from './paginas/publicas/Inicio';
+import PublicasTerminos from './paginas/publicas/Terminos';
+import PublicasNoEncontrada from './paginas/publicas/NoEncontrada';
 import PublicasCotizar from './paginas/publicas/Cotizar';
 import PublicasConsultaProyecto from './paginas/publicas/ConsultaProyecto';
 import PublicasServicios from './paginas/publicas/Servicios';
@@ -39,7 +41,8 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<PaginaVacia titulo="Inicio" />} />
+          <Route index element={<PublicasInicio />} />
+          <Route path="terminos" element={<PublicasTerminos />} />
           <Route path="cotizar" element={<PublicasCotizar />} />
           <Route path="consulta" element={<PublicasConsultaProyecto />} />
           <Route path="servicios" element={<PublicasServicios />} />
@@ -73,7 +76,7 @@ export default function App() {
           <Route path="admin/contactos" element={<AdminContactos />} />
           <Route path="admin/usuarios" element={<AdminUsuarios />} />
           </Route>
-          <Route path="*" element={<PaginaVacia titulo="Página no encontrada" />} />
+          <Route path="*" element={<PublicasNoEncontrada />} />
         </Route>
       </Routes>
     </HashRouter>

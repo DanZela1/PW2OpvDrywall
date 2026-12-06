@@ -94,7 +94,7 @@ export default function Materiales() {
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Crear material' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -128,7 +128,7 @@ export default function Materiales() {
                 m.activo ? 'Sí' : 'No',
                 <>
                   <button onClick={() => editar(m)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(m)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(m)}>Eliminar</button>
                 </>,
               ],
             }))}
