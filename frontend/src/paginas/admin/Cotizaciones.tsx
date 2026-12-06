@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/cliente';
 import { mensajeError } from '../../api/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
@@ -96,7 +97,7 @@ export default function Cotizaciones() {
                 <Link to={`/admin/cotizaciones/${c.id}`}>{c.id}</Link>,
                 <>{c.nombre}<br /><small>{c.correo}</small></>,
                 c.tipoServicio,
-                c.estado,
+                <Etiqueta valor={c.estado} />,
                 c.total === null ? '—' : c.total.toFixed(2),
                 c.proyecto ? c.proyecto.codigo : '—',
                 new Date(c.createdAt).toLocaleDateString(),

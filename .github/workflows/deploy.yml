@@ -27,12 +27,16 @@ jobs:
 
       - name: Compilar sitio publico
         run: npm run build
+        env:
+          VITE_API_ORIGEN: ${{ vars.API_ORIGEN }}
 
       - name: Instalar dependencias de React
         run: npm install --prefix frontend
 
       - name: Compilar aplicacion React
         run: npm run build --prefix frontend
+        env:
+          VITE_API_URL: ${{ vars.API_ORIGEN != '' && format('{0}/api', vars.API_ORIGEN) || '' }}
 
       - name: Incorporar React al sitio publicado
         run: |

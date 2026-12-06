@@ -253,3 +253,21 @@ export function notificarNuevaPostulacion(p: { id: number; nombre: string; corre
   });
   enviarEnSegundoPlano({ para: admin, asunto: `Nueva postulación #${p.id}: ${p.nombre}`, texto: aviso.texto, html: aviso.html });
 }
+
+const TEXTO_ESTADO_POSTULACION: Record<string, string> = {
+  revisada: 'ya fue revisada por nuestro equipo. Si tu perfil encaja, nos pondremos en contacto contigo.',
+  aceptada: 'fue aceptada. ¡Felicidades! Pronto nos comunicaremos contigo para los siguientes pasos.',
+  rechazada: 'no continuará en este proceso por ahora. Gracias por tu interés en OPV Drywall; puedes volver a postularte más adelante.',
+};
+
+// Avisa a quien se postuló cuando el administrador cambia el estado de su postulación (la "nueva" no genera aviso)
+export function notificarCambioEstadoPostulacion(p: { nombre: string; correo: string }, estado: string): void {
+  const texto = TEXTO_ESTADO_POSTULACION[estado];
+  if (!texto) return;
+  const correo = construirCorreo({
+    titulo: 'Novedades de tu postulación',
+    saludo: `Hola ${p.nombre},`,
+    parrafos: [`Tu postulación ${texto}`],
+  });
+  enviarEnSegundoPlano({ para: p.correo, asunto: 'Novedades de tu postulación - OPV Drywall', texto: correo.texto, html: correo.html });
+}
