@@ -147,7 +147,7 @@ export default function Galeria() {
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Subir foto' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -177,7 +177,7 @@ export default function Galeria() {
                 f.activa ? 'Sí' : 'No',
                 <>
                   <button onClick={() => editar(f)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(f)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(f)}>Eliminar</button>
                 </>,
               ],
             }))}

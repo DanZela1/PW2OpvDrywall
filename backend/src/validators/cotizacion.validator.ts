@@ -47,3 +47,6 @@ export const conDetalle = [
   booleano('aplicarImpuesto'),
   ...items,
 ];
+
+// PUT /:id/detalle: el admin reemplaza las líneas de una cotización ya creada (mismos ítems que /con-detalle)
+export const editarDetalle = [...idRegla, booleano('aplicarImpuesto'), ...items];

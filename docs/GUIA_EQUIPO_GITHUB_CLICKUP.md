@@ -85,11 +85,11 @@ Archivos de cada módulo (para no pisarse):
 
 | Módulo | Responsable | Archivos |
 |---|---|---|
-| Base | Melissa | `config/database.ts`, `utils/*`, `middlewares/errorHandler.ts`, `middlewares/validar.ts`, `validators/comunes.js`, `models/Usuario.ts`, `models/index.ts`, `app.js`, `server.js`, `package.json`, `.env.example` |
+| Base | Melissa | `config/database.ts`, `utils/*`, `middlewares/errorHandler.ts`, `middlewares/validar.ts`, `validators/comunes.ts`, `models/Usuario.ts`, `models/index.ts`, `app.ts`, `server.ts`, `package.json`, `.env.example` |
 | Auth y Usuarios | Saúl | `middlewares/auth.ts`, `validators/auth.validator.ts`, `controllers/auth.controller.ts`, `routes/auth.routes.ts`, `validators/usuario.validator.ts`, `controllers/usuario.controller.ts`, `routes/usuarios.routes.ts` |
 | Cotizaciones | Stefanny | `models/Cotizacion.ts`, `validators/cotizacion.validator.ts`, `controllers/cotizacion.controller.ts`, `routes/cotizaciones.routes.ts` |
 | Servicios y Contacto | Freed | `models/Servicio.ts`, `models/Contacto.ts` y sus `validators/`, `controllers/`, `routes/` |
-| Postulaciones y formulario | Gustavo | `models/Postulacion.ts`, `validators/postulacion.validator.ts`, `controllers/postulacion.controller.ts`, `routes/postulaciones.routes.ts`, `html/formRegistro.html`, `javascript/javascript.js`, `styles/_registro.less` |
+| Postulaciones y formulario | Gustavo | `models/Postulacion.ts`, `validators/postulacion.validator.ts`, `controllers/postulacion.controller.ts`, `routes/postulaciones.routes.ts`, `html/formRegistro.html`, `javascript/javascript.ts`, `styles/_registro.less` |
 | Proyectos, seed y docs | Kenneth | `models/Proyecto.ts`, `validators/proyecto.validator.ts`, `controllers/proyecto.controller.ts`, `routes/proyectos.routes.ts`, `seed.ts`, `backend/README.md` |
 
 Si dos personas modifican el mismo archivo, resolver el conflicto en VS Code (*Accept Current / Incoming / Both*) y probar que el servidor arranca.
