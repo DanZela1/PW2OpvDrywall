@@ -144,7 +144,7 @@ export default function Servicios() {
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Crear servicio' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -181,7 +181,7 @@ export default function Servicios() {
                 s.activo ? 'Sí' : 'No',
                 <>
                   <button onClick={() => editar(s)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(s)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(s)}>Eliminar</button>
                 </>,
               ],
             }))}

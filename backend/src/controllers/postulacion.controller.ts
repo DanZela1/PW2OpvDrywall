@@ -6,7 +6,7 @@ import ApiError from '../utils/ApiError';
 import crearCrud from '../utils/crudFactory';
 import h from '../utils/asyncHandler';
 import { CARPETA_CV, borrarCV } from '../middlewares/subida';
-import { notificarNuevaPostulacion } from '../utils/notificaciones';
+import { notificarNuevaPostulacion, notificarCambioEstadoPostulacion } from '../utils/notificaciones';
 
 const { Postulacion } = models;
 
@@ -47,7 +47,10 @@ const cambiarEstado = h(async (req, res) => {
   const postulacion = await Postulacion.findByPk(req.params.id);
   if (!postulacion) throw new ApiError(404, 'No se encontró la postulación indicada');
   const { estado } = matchedData(req, { locations: ['body'] });
+  const cambio = postulacion.estado !== estado;
   await postulacion.update({ estado });
+  // Solo se avisa si el estado realmente cambió (el correo sale en segundo plano, después de guardar)
+  if (cambio) notificarCambioEstadoPostulacion(postulacion, estado);
   res.json({ id: postulacion.id, estado: postulacion.estado });
 });
 

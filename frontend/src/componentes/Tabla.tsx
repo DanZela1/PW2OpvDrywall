@@ -7,22 +7,20 @@ export interface Fila {
   celdas: ReactNode[];
 }
 
-const celda: React.CSSProperties = { padding: '8px 10px', textAlign: 'left', borderBottom: '1px solid #ddd' };
-
 export default function Tabla({ columnas, filas, vacio }: { columnas: string[]; filas: Fila[]; vacio: string }) {
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <div className="tabla-envoltura">
+      <table className="tabla">
         <thead>
-          <tr>{columnas.map((c) => <th key={c} style={celda}>{c}</th>)}</tr>
+          <tr>{columnas.map((c) => <th key={c} scope="col">{c}</th>)}</tr>
         </thead>
         <tbody>
           {filas.length === 0 && (
-            <tr><td style={celda} colSpan={columnas.length}>{vacio}</td></tr>
+            <tr><td className="vacio" colSpan={columnas.length}>{vacio}</td></tr>
           )}
           {filas.map((f) => (
             <tr key={f.clave}>
-              {f.celdas.map((contenido, i) => <td key={i} style={celda}>{contenido}</td>)}
+              {f.celdas.map((contenido, i) => <td key={i}>{contenido}</td>)}
             </tr>
           ))}
         </tbody>

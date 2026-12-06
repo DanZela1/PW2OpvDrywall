@@ -103,7 +103,7 @@ export default function Clientes() {
         <label style={{ ...campo, gridColumn: '1 / -1' }}>Notas<textarea maxLength={1000} rows={2} value={form.notas} onChange={cambiar('notas')} /></label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Crear cliente' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -136,7 +136,7 @@ export default function Clientes() {
                 c.direccion ?? '—',
                 <>
                   <button onClick={() => editar(c)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(c)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(c)}>Eliminar</button>
                 </>,
               ],
             }))}

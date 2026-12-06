@@ -4,6 +4,7 @@ import { comprobarAdmin } from '../../api/admin';
 import { mensajeError } from '../../api/errores';
 import type { RespuestaLista } from '../../tipos';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
@@ -70,12 +71,12 @@ export default function Testimonios() {
     {lista && <>
       <Tabla columnas={['Fecha', 'Persona', 'Opinión', 'Calificación', 'Estado', 'Acciones']} vacio="No hay testimonios para mostrar." filas={lista.datos.map((t) => ({
         clave: t.id,
-        celdas: [fecha(t.createdAt), <>{t.nombre}{t.rol && <small style={{ display: 'block' }}>{t.rol}</small>}{t.correo && <small style={{ display: 'block' }}>{t.correo}</small>}</>, <details><summary>Leer opinión</summary><p style={{ maxWidth: 360, whiteSpace: 'pre-wrap' }}>{t.texto}</p></details>, t.calificacion ? `${t.calificacion}/5` : '—', t.estado,
+        celdas: [fecha(t.createdAt), <>{t.nombre}{t.rol && <small style={{ display: 'block' }}>{t.rol}</small>}{t.correo && <small style={{ display: 'block' }}>{t.correo}</small>}</>, <details><summary>Leer opinión</summary><p style={{ maxWidth: 360, whiteSpace: 'pre-wrap' }}>{t.texto}</p></details>, t.calificacion ? `${t.calificacion}/5` : '—', <Etiqueta valor={t.estado} />,
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {t.estado !== 'aprobado' && <button onClick={() => void cambiarEstado(t, 'aprobado')}>Aprobar</button>}
-            {t.estado !== 'rechazado' && <button onClick={() => void cambiarEstado(t, 'rechazado')}>Rechazar</button>}
-            {t.estado !== 'pendiente' && <button onClick={() => void cambiarEstado(t, 'pendiente')}>Pendiente</button>}
-            <button onClick={() => void eliminar(t)}>Eliminar</button>
+            {t.estado !== 'aprobado' && <button type="button" onClick={() => void cambiarEstado(t, 'aprobado')}>Aprobar</button>}
+            {t.estado !== 'rechazado' && <button type="button" className="peligro" onClick={() => void cambiarEstado(t, 'rechazado')}>Rechazar</button>}
+            {t.estado !== 'pendiente' && <button type="button" className="secundario" onClick={() => void cambiarEstado(t, 'pendiente')}>Pendiente</button>}
+            <button type="button" className="peligro" onClick={() => void eliminar(t)}>Eliminar</button>
           </div>],
       }))} />
       <Paginacion pagina={pagina} total={lista.total} limite={LIMITE} etiqueta="testimonios" onCambiar={setPagina} />
