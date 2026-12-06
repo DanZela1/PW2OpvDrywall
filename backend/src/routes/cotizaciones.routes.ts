@@ -502,6 +502,75 @@ router.patch('/:id/estado', auth, soloAdmin, v.estado, validar, c.cambiarEstado)
 
 /**
  * @swagger
+ * /cotizaciones/{id}/detalle:
+ *   put:
+ *     summary: Reemplazar las líneas de una cotización (solo admin, con transacción e historial)
+ *     description: |
+ *       Reemplaza TODAS las líneas del detalle por las enviadas y recalcula subtotal, impuesto y total en una sola transacción.
+ *       Si algún ítem es inválido (servicio o material inexistente, sin precio...) no se guarda nada y las líneas anteriores se conservan.
+ *       Deja una fila en el historial. Una cotización aceptada ya no se puede editar (409).
+ *     tags: [Cotizaciones]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [items]
+ *             properties:
+ *               aplicarImpuesto:
+ *                 type: boolean
+ *                 example: true
+ *               items:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 50
+ *                 items:
+ *                   type: object
+ *                   required: [tipo, cantidad]
+ *                   properties:
+ *                     tipo:
+ *                       type: string
+ *                       enum: [servicio, material, manual]
+ *                     servicioId:
+ *                       type: integer
+ *                     materialId:
+ *                       type: integer
+ *                     descripcion:
+ *                       type: string
+ *                       maxLength: 200
+ *                     cantidad:
+ *                       type: number
+ *                       example: 10
+ *                     precioUnitario:
+ *                       type: number
+ *                       example: 250
+ *     responses:
+ *       200:
+ *         description: La cotización completa con sus líneas y montos nuevos
+ *       400:
+ *         description: Datos inválidos o ítem inexistente (no se guardó nada)
+ *       401:
+ *         description: Token ausente o inválido
+ *       403:
+ *         description: No tiene permisos de administrador
+ *       404:
+ *         description: Cotización no encontrada
+ *       409:
+ *         description: La cotización está aceptada y ya no se puede editar
+ */
+router.put('/:id/detalle', auth, soloAdmin, v.editarDetalle, validar, c.actualizarDetalle);
+
+/**
+ * @swagger
  * components:
  *   schemas:
  *     CotizacionHistorial:

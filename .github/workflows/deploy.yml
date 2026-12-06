@@ -24,11 +24,29 @@ jobs:
           node-version: 22
       - name: Instalar dependencias del sitio (raíz del repo)
         run: npm install
-      - name: Compilar con Vite
+
+      - name: Compilar sitio publico
         run: npm run build
+        env:
+          VITE_API_ORIGEN: ${{ vars.API_ORIGEN }}
+
+      - name: Instalar dependencias de React
+        run: npm install --prefix frontend
+
+      - name: Compilar aplicacion React
+        run: npm run build --prefix frontend
+        env:
+          VITE_API_URL: ${{ vars.API_ORIGEN != '' && format('{0}/api', vars.API_ORIGEN) || '' }}
+
+      - name: Incorporar React al sitio publicado
+        run: |
+          mkdir -p dist/app
+          cp -a frontend/dist/. dist/app/
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
 
   deploy:
     needs: build

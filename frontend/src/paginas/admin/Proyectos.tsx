@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api/cliente';
 import { mensajeError } from '../../api/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
@@ -127,7 +128,7 @@ export default function Proyectos() {
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Crear proyecto' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -159,12 +160,12 @@ export default function Proyectos() {
               celdas: [
                 p.codigo,
                 p.clienteCorreo,
-                p.estado,
+                <Etiqueta valor={p.estado} />,
                 p.cotizacion ? `#${p.cotizacion.id} ${p.cotizacion.tipoServicio}` : '—',
                 p.notas ?? '—',
                 <>
                   <button onClick={() => editar(p)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(p)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(p)}>Eliminar</button>
                 </>,
               ],
             }))}

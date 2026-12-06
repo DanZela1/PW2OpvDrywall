@@ -2,8 +2,8 @@
 export default function Mensajes({ error, aviso }: { error?: string | null; aviso?: string | null }) {
   return (
     <>
-      {error && <p role="alert">{error}</p>}
-      {aviso && <p role="status">{aviso}</p>}
+      {error && <p role="alert" className="mensaje error">{error}</p>}
+      {aviso && <p role="status" className="mensaje ok">{aviso}</p>}
     </>
   );
 }
