@@ -196,4 +196,34 @@ const crearConDetalle = h(async (req, res) => {
   res.status(201).json(await completa(creada.id));
 });
 
-export default Object.assign(crud, { obtener, crearConDetalle, crear, cambiarEstado, historial, listarMias });
+// PUT /:id/detalle (admin): reemplaza las líneas de una cotización y recalcula sus montos
+//  1. bloquea la cotización (FOR UPDATE) para que dos admins no la editen a la vez
+//  2. no permite editar una cotización "aceptada" (ya generó un proyecto y es un estado final)
+//  3. guarda las líneas nuevas, recalcula subtotal / impuesto / total y deja constancia en el historial
+// Si algún ítem es inválido se hace ROLLBACK y las líneas anteriores quedan intactas.
+const actualizarDetalle = h(async (req, res) => {
+  const { items, aplicarImpuesto = true } = matchedData(req, { locations: ['body'] });
+
+  await sequelize.transaction(async (t) => {
+    const actual = await Cotizacion.findByPk(req.params.id, { transaction: t, lock: t.LOCK.UPDATE });
+    if (!actual) throw new ApiError(404, 'No se encontró la cotización indicada');
+    if (actual.estado === 'aceptada') {
+      throw new ApiError(409, 'Una cotización aceptada ya no se puede editar: genera un proyecto y es un estado final');
+    }
+    const totales = await guardarDetalle(actual.id, items, aplicarImpuesto, t);
+    await CotizacionHistorial.create(
+      {
+        cotizacionId: actual.id,
+        estadoAnterior: actual.estado,
+        estadoNuevo: actual.estado,
+        comentario: `Detalle actualizado por el equipo (total ${totales.total})`,
+        usuarioId: req.user!.id,
+      },
+      { transaction: t },
+    );
+  });
+
+  res.json(await completa(req.params.id));
+});
+
+export default Object.assign(crud, { obtener, crearConDetalle, actualizarDetalle, crear, cambiarEstado, historial, listarMias });

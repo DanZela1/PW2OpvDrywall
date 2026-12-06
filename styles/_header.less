@@ -60,4 +60,52 @@ header {
             }
         }
     }
+
+        // Segunda franja del menú: cuenta (visitante y cliente) o administración (admin) y, a la derecha, "Cerrar sesión"
+    .subnav {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 8px 20px 12px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+
+        // Los enlaces ocupan el espacio libre y, si no caben, pasan a otra línea sin tapar el botón
+        nav { flex: 1 1 auto; min-width: 0; }
+        nav ul { gap: 8px 24px; }
+        nav a { font-size: 0.95rem; padding: 6px 0; }
+
+        @media (max-width: 768px) {
+            flex-direction: column;
+            nav { width: 100%; }
+        }
+    }
+
+    // Botón "Cerrar sesión": con borde, y relleno negro al pasar el cursor
+    .btn-sesion {
+        flex: 0 0 auto;
+        margin-left: auto;
+        background: transparent;
+        color: @texto;
+        border: 1px solid @acento;
+        border-radius: @radio-btn;
+        padding: 6px 20px;
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: @transicion;
+
+        &:hover,
+        &:focus-visible {
+            background: @acento;
+            color: @blanco;
+        }
+
+        @media (max-width: 768px) { margin: 0 auto; }
+    }
+
 }

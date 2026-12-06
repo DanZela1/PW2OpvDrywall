@@ -1,8 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // URL de la API: en local usa el backend de tu PC; en producción cambia la segunda URL
+    // URL de la API: en local usa el backend de tu PC; en producción usa VITE_API_ORIGEN (dirección de la API
+    // sin /api, definida al compilar; ver docs/PUBLICAR_API.md). Si falta, el formulario avisa en vez de fallar en silencio.
     const API_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
         ? "http://localhost:3000"
-        : "https://TU-API.onrender.com";
+        : (import.meta.env.VITE_API_ORIGEN as string | undefined) ?? "";
 
     const myForm = document.getElementById("commentForm") as HTMLFormElement | null;
     if (!myForm) return;

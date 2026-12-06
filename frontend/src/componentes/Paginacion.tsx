@@ -10,10 +10,12 @@ interface Props {
 export default function Paginacion({ pagina, total, limite, etiqueta, onCambiar }: Props) {
   const totalPaginas = Math.max(1, Math.ceil(total / limite));
   return (
-    <p style={{ marginTop: 15 }}>
-      <button disabled={pagina <= 1} onClick={() => onCambiar(pagina - 1)}>Anterior</button>{' '}
-      Página {pagina} de {totalPaginas} ({total} {etiqueta}){' '}
-      <button disabled={pagina >= totalPaginas} onClick={() => onCambiar(pagina + 1)}>Siguiente</button>
-    </p>
+    <nav className="paginacion" aria-label={`Paginación de ${etiqueta}`}>
+      <span>Página {pagina} de {totalPaginas} ({total} {etiqueta})</span>
+      <span>
+        <button type="button" className="secundario" disabled={pagina <= 1} onClick={() => onCambiar(pagina - 1)}>Anterior</button>{' '}
+        <button type="button" className="secundario" disabled={pagina >= totalPaginas} onClick={() => onCambiar(pagina + 1)}>Siguiente</button>
+      </span>
+    </nav>
   );
 }
