@@ -1,0 +1,371 @@
+// ============================================================
+// CAPA DE DISEÑO DE LA APP REACT
+// Se carga DESPUÉS de styles/main.less (el sitio estático) y reutiliza sus variables:
+// mismos colores, bordes redondeados y sombras, para que la app se vea como el sitio.
+// ============================================================
+@import '../../../styles/_variables.less';
+
+@ok: #1a7f37;
+@ok-fondo: #e6f4ea;
+@mal: #c62828;
+@mal-fondo: #fdecea;
+@aviso: #9a6700;
+@aviso-fondo: #fff4d6;
+@info: #1f5fbf;
+@info-fondo: #e7f0fd;
+@borde: #d9dde2;
+@fondo-suave: #f3f4f6;
+
+// -------- Accesibilidad básica --------
+:focus-visible {
+    outline: 3px solid fade(@acento, 55%);
+    outline-offset: 2px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+// -------- Cabecera: fija arriba y con menú plegable en pantallas pequeñas --------
+header {
+    position: sticky;
+    top: 0;
+
+    nav a.active {
+        color: @acento;
+        font-weight: 600;
+        &::after { width: 100%; left: 0; }
+    }
+
+    .menu-toggle {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        color: @texto;
+        border: 1px solid @acento;
+        border-radius: @radio-btn;
+        padding: 6px 18px;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: @transicion;
+
+        &:hover { background: @acento; color: @blanco; }
+    }
+}
+
+@media (max-width: 768px) {
+    main { margin-top: 0 !important; }
+
+    header {
+        .navbar { flex-direction: row; justify-content: space-between; padding: 10px 16px; }
+        .logo { margin-bottom: 0; }
+        .logo img { height: 46px; }
+        .menu-toggle { display: inline-flex; }
+
+        // Cerrado: solo se ve el logo y el botón. Abierto: los enlaces se apilan a todo lo ancho.
+        .navbar nav { display: none; width: 100%; flex-basis: 100%; }
+        .subnav { display: none; }
+        &.abierto {
+            .navbar { flex-wrap: wrap; }
+            .navbar nav { display: block; }
+            .subnav { display: flex; }
+            nav ul { flex-direction: column; align-items: stretch; gap: 0; }
+            nav li a { display: block; padding: 12px 4px; border-bottom: 1px solid fade(@negro, 8%); }
+            nav a::after { display: none; }
+        }
+    }
+}
+
+// -------- Mensajes de la API (aviso verde, error rojo) --------
+.mensaje {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+
+    &.error { background: @mal-fondo; border-color: @mal; color: darken(@mal, 8%); }
+    &.ok { background: @ok-fondo; border-color: @ok; color: darken(@ok, 6%); }
+}
+
+// -------- Etiquetas de estado --------
+.etiqueta {
+    display: inline-block;
+    padding: 2px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: @fondo-suave;
+    color: @texto;
+
+    &.ok { background: @ok-fondo; color: @ok; }
+    &.mal { background: @mal-fondo; color: @mal; }
+    &.aviso { background: @aviso-fondo; color: @aviso; }
+    &.info { background: @info-fondo; color: @info; }
+}
+
+// -------- Zona de administración --------
+.admin {
+    background: @blanco;
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 32px clamp(16px, 3vw, 40px) 40px;
+    border-radius: @radio-card;
+    box-shadow: 0 12px 35px @sombra-card;
+    // Evita que el contenido se salga de la tarjeta en pantallas angostas
+    width: calc(100% - 32px);
+
+    h2 { font-size: 1.9rem; text-align: left; margin-bottom: 8px; }
+    h3 { font-size: 1.2rem; margin: 24px 0 10px; }
+    h2 + p { color: @texto-claro; margin-bottom: 14px; }
+
+    a { color: @info; text-decoration: underline; text-underline-offset: 3px; &:hover { color: darken(@info, 12%); } }
+
+    label { font-size: 0.9rem; font-weight: 500; }
+
+    input, select, textarea {
+        font: inherit;
+        padding: 9px 12px;
+        border: 1px solid @borde;
+        border-radius: 10px;
+        background: @blanco;
+        color: @texto;
+        min-width: 0;
+
+        &:focus { outline: none; border-color: @acento; box-shadow: 0 0 0 3px fade(@acento, 14%); }
+    }
+
+    input[type='checkbox'] { width: 18px; height: 18px; padding: 0; accent-color: @acento; }
+
+    button {
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 500;
+        padding: 8px 20px;
+        border-radius: @radio-btn;
+        border: 1px solid @acento;
+        background: @acento;
+        color: @blanco;
+        cursor: pointer;
+        transition: @transicion;
+
+        &:hover:not(:disabled) { background: lighten(@acento, 22%); border-color: lighten(@acento, 22%); }
+        &:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        &.secundario { background: transparent; color: @acento; &:hover:not(:disabled) { background: @fondo-suave; color: @acento; } }
+        &.peligro { background: transparent; color: @mal; border-color: @mal; &:hover:not(:disabled) { background: @mal; color: @blanco; border-color: @mal; } }
+    }
+
+    // Botones dentro de tablas: más pequeños
+    table button { padding: 4px 14px; font-size: 0.82rem; }
+
+    // Caja de filtros y formularios sueltos
+    .barra {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin: 18px 0;
+        input[type='search'], input[type='text'] { flex: 1 1 220px; }
+    }
+
+    .formulario {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        padding: 20px;
+        background: @fondo-suave;
+        border-radius: 14px;
+        margin-bottom: 26px;
+        label { display: flex; flex-direction: column; gap: 4px; }
+        .completo { grid-column: 1 / -1; }
+        .acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+    }
+
+    .resumen {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        padding: 14px 18px;
+        background: @fondo-suave;
+        border-radius: 12px;
+        margin-top: 12px;
+        strong { font-size: 1.05rem; }
+        .total { margin-left: auto; font-size: 1.1rem; }
+    }
+
+    ol.linea-tiempo { list-style: none; border-left: 3px solid @borde; margin: 8px 0 0 8px; padding-left: 18px;
+        li { position: relative; margin-bottom: 12px;
+            &::before { content: ''; position: absolute; left: -26px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: @acento; }
+        }
+    }
+}
+
+// Tabla de datos
+.tabla-envoltura { overflow-x: auto; border: 1px solid @borde; border-radius: 12px; }
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+
+    th {
+        text-align: left;
+        padding: 11px 14px;
+        background: @fondo-suave;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: @texto-claro;
+        border-bottom: 1px solid @borde;
+        white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid #eceef1; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fafbfc; }
+    td.vacio { text-align: center; color: @texto-claro; padding: 28px; }
+    .acciones-fila { display: flex; flex-wrap: wrap; gap: 6px; }
+}
+
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: @texto-claro;
+}
+
+.cargando {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: @texto-claro;
+    padding: 14px 0;
+
+    &::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        border: 3px solid @borde;
+        border-top-color: @acento;
+        border-radius: 50%;
+        animation: giro 0.8s linear infinite;
+    }
+}
+
+@keyframes giro { to { transform: rotate(360deg); } }
+
+// Tarjetas del panel
+.rejilla-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+
+.tarjeta-dato {
+    background: @blanco;
+    border: 1px solid #eceef1;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 25px @sombra-card;
+
+    h3 { margin: 0 0 8px !important; font-size: 0.8rem !important; color: @texto-claro; text-transform: uppercase; letter-spacing: 0.06em; }
+    ul { list-style: none; margin-top: 6px; }
+    li { padding: 2px 0; }
+    strong { font-size: 1.15rem; }
+}
+
+// -------- Formularios públicos (cotizar, contacto, postular, consultar...) --------
+.main-reg {
+    min-height: 70vh;
+    padding: 40px 16px;
+
+    .form-container {
+        width: 100%;
+        max-width: 460px;
+        padding: 30px;
+        border-radius: @radio-card;
+        box-shadow: 0 12px 35px @sombra-card;
+
+        &.ancho { max-width: 620px; }
+    }
+
+    h2 { font-size: 1.8rem; margin-bottom: 18px; }
+    label { margin-top: 8px; font-size: 0.92rem; }
+
+    input, select, textarea { padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; &:focus { outline: none; border-color: @acento; box-shadow: 0 0 0 3px fade(@acento, 14%); } }
+
+    button { border-radius: @radio-btn; background-color: @acento; font-weight: 500; padding: 11px; &:hover { background-color: lighten(@acento, 22%); } }
+}
+
+// -------- Inicio y páginas de texto --------
+.inicio {
+    .hero { min-height: 78vh; }
+    .hero .hero-content { color: @blanco; h1 { color: @blanco; } }
+    .hero .acciones { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    .hero .btn.secundario { background: transparent; color: @blanco; border: 2px solid @blanco; &:hover { background: @blanco; color: @negro; } }
+
+    .accesos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 20px;
+
+        a {
+            display: block;
+            background: @blanco;
+            padding: 28px;
+            border-radius: @radio-card;
+            box-shadow: 0 10px 30px @sombra-card;
+            color: @texto;
+            transition: @transicion;
+            &:hover { transform: translateY(-6px); box-shadow: 0 18px 38px @sombra-hover; }
+            h3 { margin-bottom: 8px; }
+            p { color: @texto-claro; }
+        }
+    }
+}
+
+// -------- Testimonios (envío y lista) --------
+.formulario-opinion {
+    max-width: 640px;
+    margin: 10px auto 60px;
+    background: @blanco;
+    border-radius: @radio-card;
+    box-shadow: 0 12px 35px @sombra-card;
+    padding: 28px;
+
+    h3 { margin-bottom: 6px; }
+    form { display: flex; flex-direction: column; gap: 4px; }
+    label { margin-top: 8px; font-weight: 500; font-size: 0.92rem; }
+    input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid @borde; border-radius: 10px; }
+    textarea { resize: vertical; }
+    .contador { font-size: 0.8rem; color: @texto-claro; text-align: right; }
+    button { margin-top: 14px; padding: 11px; border: none; border-radius: @radio-btn; background: @acento; color: @blanco; font: inherit; font-weight: 500; cursor: pointer; transition: @transicion; &:hover:not(:disabled) { background: lighten(@acento, 22%); } &:disabled { opacity: 0.5; cursor: not-allowed; } }
+}
+
+.estrellas { color: #e0a800; letter-spacing: 2px; }
+
+// Foto de testimonio y, si no tiene, un círculo con la inicial de la persona
+.tarjeta .avatar {
+    .circle(90px);
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: @principal;
+    color: @blanco;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.tarjeta .info .estrellas { display: block; margin-top: 4px; }
+
+.pagina-centrada { text-align: center; padding: 30px 20px 10px; h1 { font-family: 'Roboto', sans-serif; } }

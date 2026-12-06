@@ -10,7 +10,7 @@ npm start        # levanta las tres partes a la vez
 ```
 
 Revisa `backend/.env` (`DB_USER` y `DB_PASSWORD`; en XAMPP normalmente root y vacío).
-Primera vez, para el admin, los servicios, las categorías, las preguntas y los testimonios: `npm run seed --prefix backend`
+Primera vez: define `ADMIN_PASSWORD` en `backend/.env` (mínimo 12 caracteres; cámbiala en producción). Luego, para el admin, los servicios, las categorías, las preguntas y los testimonios: `npm run seed --prefix backend`
 
 Los correos (bienvenida, recuperar contraseña, cotizaciones) necesitan `SMTP_*` en `backend/.env`; sin eso la API funciona igual pero no envía correos. Más detalles en `backend/README.md`.
 
@@ -20,7 +20,7 @@ Los correos (bienvenida, recuperar contraseña, cotizaciones) necesitan `SMTP_*`
 |---|---|---|
 | Sitio web (Vite) | 5173 | http://localhost:5173 |
 | API principal (backend) | 3000 | http://localhost:3000/api-docs |
-| App React (`frontend/`, pantallas vacías) | 5174 | http://localhost:5174 |
+| App React (`frontend/`, con diseño y pantallas completas) | 5174 | http://localhost:5174 |
 
 Si un puerto está ocupado, el programa lo dice y se detiene (no se cambia solo). Cierra el otro programa y vuelve a correr `npm start`.
 
@@ -28,7 +28,7 @@ Si un puerto está ocupado, el programa lo dice y se detiene (no se cambia solo)
 
 | Comando | Qué hace |
 |---|---|
-| `npm start` | Sitio + API principal + API de órdenes |
+| `npm start` | Sitio + API + app React (las tres a la vez) |
 | `npm run dev:api` | Solo sitio + API principal |
 | `npm run setup` | Reinstala todo y crea los `.env` que falten |
 | `npm run typecheck:all` | Revisa los tipos de las tres partes |

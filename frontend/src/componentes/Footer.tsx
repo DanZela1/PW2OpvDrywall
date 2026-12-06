@@ -4,7 +4,7 @@ import tiktok from '../../../assets/tiktok.png';
 import gmail from '../../../assets/gmail.png';
 
 // Equivale a partials/footer.hbs. Usa las clases footer-links y social de styles/_footer.less.
-// /terminos todavía no tiene pantalla: mientras tanto muestra "Página no encontrada".
+// /terminos muestra los términos y condiciones (pantalla Terminos).
 export default function Footer() {
   return (
     <footer>
