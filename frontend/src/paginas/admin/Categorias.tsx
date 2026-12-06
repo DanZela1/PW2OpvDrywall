@@ -93,7 +93,7 @@ export default function Categorias() {
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
           <button type="submit">{editando === null ? 'Crear categoría' : 'Guardar cambios'}</button>
-          {editando !== null && <button type="button" onClick={limpiar}>Cancelar</button>}
+          {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
 
@@ -126,7 +126,7 @@ export default function Categorias() {
                 c.activa ? 'Sí' : 'No',
                 <>
                   <button onClick={() => editar(c)}>Editar</button>{' '}
-                  <button onClick={() => eliminar(c)}>Eliminar</button>
+                  <button type="button" className="peligro" onClick={() => eliminar(c)}>Eliminar</button>
                 </>,
               ],
             }))}
