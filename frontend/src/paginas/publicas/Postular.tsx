@@ -11,7 +11,14 @@ interface Datos {
   experiencia: string;
 }
 type Campo = keyof Datos;
-type Errores = Partial<Record<Campo, string>>;
+type Errores = Partial<Record<Campo | 'cv', string>>;
+
+const MAX_CV_MB = 5;
+const TIPOS_CV = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
 
 const VACIO: Datos = { nombre: '', correo: '', telefono: '', experiencia: '' };
 
@@ -19,16 +26,21 @@ const VACIO: Datos = { nombre: '', correo: '', telefono: '', experiencia: '' };
 const soloDigitos = (t: string): string => t.replace(/[\s-]/g, '');
 
 // La experiencia es opcional; la API vuelve a validar todo
-function validar(d: Datos): Errores {
+function validar(d: Datos, cv: File | null): Errores {
   const e: Errores = {};
   if (!d.nombre.trim()) e.nombre = 'El nombre es requerido.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo.trim())) e.correo = 'El email es requerido y debe ser válido.';
   if (!/^\d{8,10}$/.test(soloDigitos(d.telefono))) e.telefono = 'El teléfono debe tener entre 8 y 10 dígitos.';
+  if (cv && !TIPOS_CV.includes(cv.type)) e.cv = 'El CV debe ser un PDF o un documento de Word (.doc, .docx).';
+  else if (cv && cv.size > MAX_CV_MB * 1024 * 1024) e.cv = `El CV no puede pesar más de ${MAX_CV_MB} MB.`;
   return e;
 }
 
 export default function Postular() {
   const [datos, setDatos] = useState<Datos>(VACIO);
+  const [cv, setCv] = useState<File | null>(null);
+  // Cambia al enviar para vaciar el campo de archivo (los inputs de archivo no se controlan desde React)
+  const [versionCv, setVersionCv] = useState(0);
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
   const [estado, setEstado] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
@@ -42,7 +54,7 @@ export default function Postular() {
 
   async function enviar(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
-    const encontrados = validar(datos);
+    const encontrados = validar(datos, cv);
     setErrores(encontrados);
     if (Object.keys(encontrados).length > 0) {
       setEstado({ tipo: 'error', texto: 'Revisa los campos marcados.' });
@@ -53,14 +65,17 @@ export default function Postular() {
     setEstado(null);
     try {
       const experiencia = datos.experiencia.trim();
-      await api.post('/postulaciones', {
-        nombre: datos.nombre.trim(),
-        correo: datos.correo.trim(),
-        telefono: soloDigitos(datos.telefono),
-        // La experiencia es opcional: si está vacía no se envía
-        ...(experiencia ? { experiencia } : {}),
-      });
+      // Con CV la petición es multipart (FormData); la experiencia y el CV son opcionales: si están vacíos no se envían
+      const formulario = new FormData();
+      formulario.append('nombre', datos.nombre.trim());
+      formulario.append('correo', datos.correo.trim());
+      formulario.append('telefono', soloDigitos(datos.telefono));
+      if (experiencia) formulario.append('experiencia', experiencia);
+      if (cv) formulario.append('cv', cv);
+      await api.post('/postulaciones', formulario);
       setDatos(VACIO);
+      setCv(null);
+      setVersionCv((v) => v + 1);
       setEstado({ tipo: 'ok', texto: '¡Postulación enviada! Revisaremos tu información y te contactaremos.' });
     } catch (e) {
       setEstado({ tipo: 'error', texto: mensajeError(e) });
@@ -103,6 +118,14 @@ export default function Postular() {
             id="postular-experiencia" name="experiencia" rows={5} maxLength={1000}
             value={datos.experiencia} onChange={cambiar('experiencia')}
           />
+
+          <label htmlFor="postular-cv">CV (opcional, PDF o Word de hasta {MAX_CV_MB} MB):</label>
+          <input
+            key={versionCv} type="file" id="postular-cv" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={(ev) => { setCv(ev.target.files?.[0] ?? null); setErrores((e) => ({ ...e, cv: undefined })); }}
+            aria-invalid={!!errores.cv} aria-describedby="postular-cv-error"
+          />
+          <ErrorCampo id="postular-cv-error" texto={errores.cv} />
 
           <button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Enviar postulación'}</button>
           <p

@@ -52,7 +52,7 @@ Se escriben en el panel del hosting. **Nunca** se sube un archivo `.env` al repo
 
 | Dónde | Cambio |
 |---|---|
-| `javascript/javascript.ts` (sitio de la raíz) | Reemplazar `https://TU-API.onrender.com` por la dirección real de la API, sin `/api` al final |
+| Sitio de la raíz (formulario de cotización) | Ya no hay dirección escrita en el código: en GitHub, Settings → Secrets and variables → Actions → Variables, crear `API_ORIGEN` con la dirección real de la API, sin `/api` al final. El workflow la pasa al compilar como `VITE_API_ORIGEN` |
 | App React (`frontend/`) | Compilar con `VITE_API_URL=https://<tu-api>/api`. Esta variable se lee al compilar, no al abrir la página: si cambia, hay que volver a compilar |
 
 Las imágenes subidas se sirven fuera de `/api`: `https://<tu-api>/uploads/imagenes/<archivo>`.
