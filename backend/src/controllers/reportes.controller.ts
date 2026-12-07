@@ -1,4 +1,4 @@
-import { fn, col, Op, QueryTypes } from 'sequelize';
+import { fn, col, Op, QueryTypes, Model, ModelStatic } from 'sequelize';
 import { matchedData } from 'express-validator';
 import models from '../models';
 import h from '../utils/asyncHandler';
@@ -6,7 +6,7 @@ import h from '../utils/asyncHandler';
 const { sequelize, Usuario, Cotizacion, Postulacion, Contacto, Proyecto, Testimonio } = models;
 
 // Cuenta filas agrupadas por una columna y devuelve { valor: cantidad }
-async function contarPor(Modelo: any, columna: string): Promise<Record<string, number>> {
+async function contarPor(Modelo: ModelStatic<Model>, columna: string): Promise<Record<string, number>> {
   const filas = (await Modelo.findAll({
     attributes: [columna, [fn('COUNT', col('id')), 'total']],
     group: [columna],

@@ -10,7 +10,7 @@ npm start        # levanta las tres partes a la vez
 ```
 
 Revisa `backend/.env` (`DB_USER` y `DB_PASSWORD`; en XAMPP normalmente root y vacío).
-Primera vez: define `ADMIN_PASSWORD` en `backend/.env` (mínimo 12 caracteres; cámbiala en producción). Luego, para el admin, los servicios, las categorías, las preguntas y los testimonios: `npm run seed --prefix backend`
+Primera vez: define `ADMIN_PASSWORD` en `backend/.env` (mínimo 12 caracteres; cámbiala en producción). Luego, para el admin, los servicios (con imagen), las categorías, las fotos de galería, las preguntas, los testimonios y los materiales: `npm run seed --prefix backend`. Entra al panel con `admin@opvdrywall.com` y esa contraseña.
 
 Los correos (bienvenida, recuperar contraseña, cotizaciones) necesitan `SMTP_*` en `backend/.env`; sin eso la API funciona igual pero no envía correos. Más detalles en `backend/README.md`.
 

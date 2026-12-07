@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { urlArchivo } from '../../api/archivos';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { urlArchivo } from '../../servicios/archivos';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import type { RespuestaLista } from '../../tipos';
 
 // Pantalla /#/admin/servicios. Endpoints: CRUD /servicios (GET, POST, PUT /:id, DELETE /:id).
 // La imagen es opcional y viaja como archivo (multipart/form-data, campo "imagen").
@@ -19,12 +21,10 @@ interface Servicio {
   precioBase?: number | null; // la API solo lo devuelve a administradores
   activo: boolean;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { nombre: string; descripcion: string; categoria: string; contacto: string; precioBase: string; activo: boolean }
 
 const VACIO: Formulario = { nombre: '', descripcion: '', categoria: '', contacto: '', precioBase: '', activo: true };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Servicios() {
   const [lista, setLista] = useState<RespuestaLista<Servicio> | null>(null);
@@ -37,6 +37,7 @@ export default function Servicios() {
   const [editando, setEditando] = useState<number | null>(null); // id del servicio en edición (null = crear)
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
 
   const cargar = useCallback(() => {
     api
@@ -59,6 +60,7 @@ export default function Servicios() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     const sinPrecio = form.precioBase.trim() === '';
@@ -94,6 +96,8 @@ export default function Servicios() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar el servicio.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -128,14 +132,14 @@ export default function Servicios() {
 
   return (
     <PaginaAdmin titulo="Servicios">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nuevo servicio' : `Editando servicio #${editando}`}</h3>
-        <label style={campo}>Nombre *<input required maxLength={100} value={form.nombre} onChange={cambiar('nombre')} /></label>
-        <label style={campo}>Categoría *<input required maxLength={60} value={form.categoria} onChange={cambiar('categoria')} /></label>
-        <label style={campo}>Contacto<input maxLength={120} value={form.contacto} onChange={cambiar('contacto')} /></label>
-        <label style={campo}>Precio base (L)<input type="number" min={0} max={100000000} step="0.01" value={form.precioBase} onChange={cambiar('precioBase')} /></label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>Descripción *<textarea required maxLength={1000} rows={3} value={form.descripcion} onChange={cambiar('descripcion')} /></label>
-        <label style={campo}>
+        <label className="campo">Nombre *<input required maxLength={100} value={form.nombre} onChange={cambiar('nombre')} /></label>
+        <label className="campo">Categoría *<input required maxLength={60} value={form.categoria} onChange={cambiar('categoria')} /></label>
+        <label className="campo">Contacto<input maxLength={120} value={form.contacto} onChange={cambiar('contacto')} /></label>
+        <label className="campo">Precio base (L)<input type="number" min={0} max={100000000} step="0.01" value={form.precioBase} onChange={cambiar('precioBase')} /></label>
+        <label className="campo campo--ancho">Descripción *<textarea required maxLength={1000} rows={3} value={form.descripcion} onChange={cambiar('descripcion')} /></label>
+        <label className="campo">
           {editando === null ? 'Imagen (JPG, PNG o WebP, máx. 5 MB)' : 'Cambiar imagen (opcional)'}
           <input key={claveArchivo} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
         </label>
@@ -143,7 +147,7 @@ export default function Servicios() {
           <input type="checkbox" checked={form.activo} onChange={(e) => setForm({ ...form, activo: e.target.checked })} /> Activo (visible en el sitio)
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear servicio' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear servicio' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>

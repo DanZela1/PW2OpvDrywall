@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import c from '../controllers/testimonio.controller';
 import * as v from '../validators/testimonio.validator';
 import validar from '../middlewares/validar';
@@ -141,7 +141,8 @@ const router = Router();
  *       400:
  *         description: Parámetros inválidos
  */
-router.get('/', authOpcional, v.listar, validar, c.listar);
+// Sin caché: así una aprobación del admin se ve de inmediato en la página pública
+router.get('/', authOpcional, (_req: Request, res: Response, next: NextFunction) => { res.set('Cache-Control', 'no-store'); next(); }, v.listar, validar, c.listar);
 
 /**
  * @swagger

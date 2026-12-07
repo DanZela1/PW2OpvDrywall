@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import ErrorCampo from '../../componentes/ErrorCampo';
 import { mensajeError } from '../../tipos';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Datos del formulario de postulación (POST /postulaciones)
 interface Datos {
@@ -127,7 +128,7 @@ export default function Postular() {
           />
           <ErrorCampo id="postular-cv-error" texto={errores.cv} />
 
-          <button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Enviar postulación'}</button>
+          <BotonEnviar cargando={enviando} textoCargando="Enviando…">Enviar postulación</BotonEnviar>
           <p
             className={`form-status ${estado ? (estado.tipo === 'ok' ? 'status-ok' : 'status-error') : ''}`}
             role="status" aria-live="polite"

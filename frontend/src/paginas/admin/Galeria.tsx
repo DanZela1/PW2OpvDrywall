@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { urlArchivo } from '../../api/archivos';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { urlArchivo } from '../../servicios/archivos';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import type { RespuestaLista } from '../../tipos';
 
 // Pantalla /#/admin/galeria. Endpoints: CRUD /fotos-galeria (GET, POST, PUT /:id, DELETE /:id)
 // y GET /categorias-galeria para llenar la lista de categorías.
@@ -20,12 +22,10 @@ interface Foto {
   categoriaId: number | null;
   categoria: Categoria | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { titulo: string; descripcion: string; categoriaId: string; activa: boolean }
 
 const VACIO: Formulario = { titulo: '', descripcion: '', categoriaId: '', activa: true };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Galeria() {
   const [lista, setLista] = useState<RespuestaLista<Foto> | null>(null);
@@ -38,6 +38,7 @@ export default function Galeria() {
   const [editando, setEditando] = useState<number | null>(null); // id de la foto en edición (null = crear)
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
 
   const cargar = useCallback(() => {
     api
@@ -66,6 +67,7 @@ export default function Galeria() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     // La descripción es opcional: si está vacía no se envía
@@ -94,6 +96,8 @@ export default function Galeria() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar la foto.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -121,18 +125,18 @@ export default function Galeria() {
 
   return (
     <PaginaAdmin titulo="Galería de fotos">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nueva foto' : `Editando foto #${editando}`}</h3>
-        <label style={campo}>Título *<input required maxLength={100} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} /></label>
-        <label style={campo}>
+        <label className="campo">Título *<input required maxLength={100} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} /></label>
+        <label className="campo">
           Categoría *
           <select required value={form.categoriaId} onChange={(e) => setForm({ ...form, categoriaId: e.target.value })}>
             <option value="">Elige una categoría</option>
             {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </select>
         </label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>Descripción<input maxLength={255} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
-        <label style={campo}>
+        <label className="campo campo--ancho">Descripción<input maxLength={255} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
+        <label className="campo">
           {editando === null ? 'Imagen * (JPG, PNG o WebP, máx. 5 MB)' : 'Cambiar imagen (opcional)'}
           <input
             key={claveArchivo}
@@ -146,7 +150,7 @@ export default function Galeria() {
           <input type="checkbox" checked={form.activa} onChange={(e) => setForm({ ...form, activa: e.target.checked })} /> Activa (visible en el sitio)
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Subir foto' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Subir foto' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>

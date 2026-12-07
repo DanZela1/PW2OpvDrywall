@@ -1,12 +1,9 @@
 import { api } from './cliente';
 import { mensajeError } from './errores';
 
-export interface UsuarioAdminSesion {
-  id: number;
-  nombre: string;
-  correo: string;
-  rol: 'admin' | 'cliente';
-}
+import type { UsuarioSesion } from '../tipos';
+
+export type UsuarioAdminSesion = UsuarioSesion;
 
 /** Comprueba la sesión y el rol antes de mostrar datos de administración. */
 export async function comprobarAdmin(): Promise<{ usuario: UsuarioAdminSesion | null; error: string | null }> {

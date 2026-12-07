@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import { cerrarSesion, obtenerToken } from './sesion';
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -10,7 +11,7 @@ export const api = axios.create({
 // Agregar automáticamente el token JWT a las peticiones
 api.interceptors.request.use(
   (config) => {
-    const token = sessionStorage.getItem('token');
+    const token = obtenerToken();
 
     if (token) {
       config.headers.set('Authorization', `Bearer ${token}`);
@@ -27,11 +28,10 @@ api.interceptors.response.use(
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
-      sessionStorage.getItem('token') &&
+      obtenerToken() &&
       !error.config?.url?.includes('/auth/login')
     ) {
-      sessionStorage.removeItem('token');
-      sessionStorage.removeItem('usuario');
+      cerrarSesion();
 
       window.location.hash = '#/login';
     }
