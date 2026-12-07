@@ -1,9 +1,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import ErrorCampo from '../../componentes/ErrorCampo';
 import { mensajeError, ESTADOS_PROYECTO } from '../../tipos';
 import { fechaHora as fecha } from '../../utils/formato';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Un paso de la línea de tiempo: cuándo cambió el estado y el comentario que dejó el equipo
 interface Paso {
@@ -114,7 +115,7 @@ export default function ConsultaProyecto() {
           />
           <ErrorCampo id="consulta-codigo-error" texto={errores.codigo} />
 
-          <button type="submit" disabled={consultando}>{consultando ? 'Consultando...' : 'Consultar'}</button>
+          <BotonEnviar cargando={consultando} textoCargando="Consultando…">Consultar</BotonEnviar>
           <p className={`form-status ${error ? 'status-error' : ''}`} role="status" aria-live="polite">
             {error}
           </p>

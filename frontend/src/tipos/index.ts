@@ -1,3 +1,12 @@
+// Usuario que inició sesión (lo devuelven /auth/login y /auth/me)
+export type Rol = 'admin' | 'cliente';
+export interface UsuarioSesion {
+  id: number;
+  nombre: string;
+  correo: string;
+  rol: Rol;
+}
+
 // Forma de todos los listados de la API: { total, pagina, limite, datos }
 export interface RespuestaLista<T> {
   total: number;
@@ -75,7 +84,7 @@ export interface Proyecto {
 }
 
 // Mensaje de error para mostrar (una sola implementación, en api/errores.ts)
-export { mensajeError } from './api/errores';
+export { mensajeError } from '../servicios/errores';
 
 // Dinero: null significa "la cotización aún no tiene detalle"
 export const dinero = (n: number | null | undefined): string => (n === null || n === undefined ? '—' : `L ${n.toFixed(2)}`);

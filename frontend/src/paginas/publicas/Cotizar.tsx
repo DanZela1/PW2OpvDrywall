@@ -1,7 +1,9 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../../api/cliente';
+import { obtenerUsuario } from '../../servicios/sesion';
+import { api } from '../../servicios/cliente';
 import { mensajeError, type RespuestaLista } from '../../tipos';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Datos que escribe el usuario (los mismos campos del formulario del sitio estático: formRegistro.html)
 interface Datos {
@@ -19,13 +21,8 @@ const VACIO: Datos = { nombre: '', correo: '', telefono: '', tipoServicio: '', u
 
 // Si hay sesión iniciada, el nombre y el correo de la cuenta se escriben solos (se pueden cambiar)
 function usuarioDeSesion(): { nombre: string; correo: string } | null {
-  if (!sessionStorage.getItem('token')) return null;
-  try {
-    const u = JSON.parse(sessionStorage.getItem('usuario') ?? 'null') as { nombre?: string; correo?: string } | null;
-    return u?.correo ? { nombre: u.nombre ?? '', correo: u.correo } : null;
-  } catch {
-    return null;
-  }
+  const u = obtenerUsuario();
+  return u ? { nombre: u.nombre, correo: u.correo } : null;
 }
 
 // Opciones de respaldo: se usan mientras carga la API o si la API no responde
@@ -197,7 +194,7 @@ export default function Cotizar() {
           />
           <ErrorCampo id="descriptionError" texto={errores.descripcion} />
 
-          <button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Enviar'}</button>
+          <BotonEnviar cargando={enviando} textoCargando="Enviando…">Enviar</BotonEnviar>
           <p
             className={`form-status ${estado ? (estado.tipo === 'ok' ? 'status-ok' : 'status-error') : ''}`}
             role="status" aria-live="polite"

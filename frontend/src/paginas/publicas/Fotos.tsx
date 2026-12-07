@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { urlArchivo } from '../../api/archivos';
-import { usarLista } from '../../api/usarLista';
+import { urlArchivo } from '../../servicios/archivos';
+import { usarLista } from '../../hooks/usarLista';
 import Mensajes from '../../componentes/Mensajes';
 
 // Campos de cada foto que devuelve GET /fotos-galeria (el público solo recibe las activas)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import { dinero, type Cotizacion, type Historial } from '../../tipos';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';

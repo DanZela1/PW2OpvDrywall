@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
-import { ESTADOS_PROYECTO as ESTADOS, type EstadoProyecto as Estado } from '../../tipos';
+import { ESTADOS_PROYECTO as ESTADOS, type EstadoProyecto as Estado, type RespuestaLista } from '../../tipos';
 import { nombreEstado } from '../../utils/formato';
 
 // Cotización que todavía no tiene proyecto (opciones del selector "Cotización")
@@ -26,12 +27,10 @@ interface Proyecto {
   notas: string | null;
   cotizacion: { id: number; nombre: string; tipoServicio: string; estado: string } | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { cotizacionId: string; clienteCorreo: string; estado: Estado; notas: string; comentario: string }
 
 const VACIO: Formulario = { cotizacionId: '', clienteCorreo: '', estado: 'Cotización enviada', notas: '', comentario: '' };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Proyectos() {
   const [lista, setLista] = useState<RespuestaLista<Proyecto> | null>(null);
@@ -43,6 +42,7 @@ export default function Proyectos() {
   const [editando, setEditando] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
   const [libres, setLibres] = useState<CotizacionLibre[]>([]);
 
   const cargar = useCallback(() => {
@@ -69,6 +69,7 @@ export default function Proyectos() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     try {
@@ -95,6 +96,8 @@ export default function Proyectos() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar el proyecto.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -119,10 +122,10 @@ export default function Proyectos() {
 
   return (
     <PaginaAdmin titulo="Proyectos">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nuevo proyecto' : `Editando proyecto #${editando}`}</h3>
         {editando === null && (
-          <label style={campo}>
+          <label className="campo">
             Cotización
             <select value={form.cotizacionId} onChange={(e) => setForm({ ...form, cotizacionId: e.target.value })}>
               <option value="">Sin cotización</option>
@@ -132,7 +135,7 @@ export default function Proyectos() {
             </select>
           </label>
         )}
-        <label style={campo}>
+        <label className="campo">
           Correo del cliente {editando === null ? (form.cotizacionId ? '(opcional: se usa el de la cotización)' : '*') : '*'}
           <input
             type="email"
@@ -142,22 +145,22 @@ export default function Proyectos() {
             onChange={(e) => setForm({ ...form, clienteCorreo: e.target.value })}
           />
         </label>
-        <label style={campo}>
+        <label className="campo">
           Etapa
           <select value={form.estado} onChange={(e) => setForm({ ...form, estado: e.target.value as Estado })}>
             {ESTADOS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>
+        <label className="campo campo--ancho">
           Comentario para el cliente (opcional: aparece en su seguimiento y, si cambia la etapa, en el correo)
           <textarea maxLength={500} rows={2} value={form.comentario} onChange={(e) => setForm({ ...form, comentario: e.target.value })} />
         </label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>
+        <label className="campo campo--ancho">
           Notas internas (el cliente no las ve)
           <textarea maxLength={1000} rows={2} value={form.notas} onChange={(e) => setForm({ ...form, notas: e.target.value })} />
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear proyecto' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear proyecto' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>

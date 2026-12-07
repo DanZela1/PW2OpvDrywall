@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { api } from '../api/cliente';
-import { mensajeError } from '../api/errores';
+import { api } from '../servicios/cliente';
+import { mensajeError } from '../servicios/errores';
 import { TRANSICIONES, type EstadoCotizacion } from '../tipos';
 import { nombreEstado } from '../utils/formato';
 

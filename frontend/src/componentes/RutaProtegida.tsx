@@ -1,17 +1,13 @@
 
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { api } from '../api/cliente';
-
-interface Usuario {
-  id: number;
-  nombre: string;
-  correo: string;
-  rol: 'admin' | 'cliente';
-}
+import { api } from '../servicios/cliente';
+import { actualizarUsuario, cerrarSesion, obtenerToken } from '../servicios/sesion';
+import Cargando from './Cargando';
+import type { Rol, UsuarioSesion as Usuario } from '../tipos';
 
 interface Props {
-  rol?: 'admin' | 'cliente';
+  rol?: Rol;
 }
 
 export default function RutaProtegida({ rol }: Props) {
@@ -24,7 +20,7 @@ export default function RutaProtegida({ rol }: Props) {
 
     const verificarSesion = async () => {
       // Sin token no hay sesión que verificar: se va directo al login (sin pedir /auth/me y recibir un 401)
-      if (!sessionStorage.getItem('token')) {
+      if (!obtenerToken()) {
         setUsuario(null);
         setVerificando(false);
         return;
@@ -34,11 +30,11 @@ export default function RutaProtegida({ rol }: Props) {
 
         if (activo) {
           setUsuario(respuesta.data);
+          actualizarUsuario(respuesta.data); // rol y nombre actuales según la API
         }
       } catch {
         if (activo) {
-          sessionStorage.removeItem('token');
-          sessionStorage.removeItem('usuario');
+          cerrarSesion();
           setUsuario(null);
         }
       } finally {
@@ -56,7 +52,7 @@ export default function RutaProtegida({ rol }: Props) {
   }, []);
 
   if (verificando) {
-    return <p style={{ padding: 40, textAlign: 'center' }}>Verificando sesión…</p>;
+    return <Cargando texto="Verificando sesión…" />;
   }
 
   if (!usuario) {

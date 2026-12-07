@@ -4,6 +4,7 @@ import ApiError from '../utils/ApiError';
 import crearCrud from '../utils/crudFactory';
 import h from '../utils/asyncHandler';
 import { crearProyecto } from '../utils/proyectos';
+import { ProyectoHistorialInstancia } from '../models/ProyectoHistorial';
 import { notificarProyectoCreado, notificarCambioEstadoProyecto } from '../utils/notificaciones';
 
 const { Proyecto, Cotizacion, ProyectoHistorial, Usuario, sequelize } = models;
@@ -96,7 +97,7 @@ const consultar = h(async (req, res) => {
     estado: proyecto.estado,
     ultimaActualizacion: proyecto.updatedAt,
     // Línea de tiempo para el cliente: solo estado, fecha y comentario (sin autor ni notas internas)
-    historial: pasos.map((p: any) => ({ estado: p.estadoNuevo, fecha: p.createdAt, comentario: p.comentario })),
+    historial: pasos.map((p: ProyectoHistorialInstancia) => ({ estado: p.estadoNuevo, fecha: p.createdAt, comentario: p.comentario })),
     contacto: 'opvdrywall@gmail.com',
   });
 });

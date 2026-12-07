@@ -1,12 +1,13 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { api } from '../../api/cliente';
-import { urlArchivo } from '../../api/archivos';
-import { usarLista } from '../../api/usarLista';
+import { api } from '../../servicios/cliente';
+import { urlArchivo } from '../../servicios/archivos';
+import { usarLista } from '../../hooks/usarLista';
 import { mensajeError } from '../../tipos';
 import Mensajes from '../../componentes/Mensajes';
 import Cargando from '../../componentes/Cargando';
 import ErrorCampo from '../../componentes/ErrorCampo';
 import { prepararFoto } from '../../utils/imagen';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Pantalla /#/opiniones. Endpoints: GET /testimonios (solo muestra los aprobados) y POST /testimonios (queda pendiente
 // hasta que un administrador lo apruebe en /#/admin/testimonios).
@@ -149,7 +150,7 @@ export default function Opiniones() {
           />
           <ErrorCampo id="op-foto-error" texto={errores.foto} />
 
-          <button type="submit" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar testimonio'}</button>
+          <BotonEnviar cargando={enviando} textoCargando="Enviando…">Enviar testimonio</BotonEnviar>
           {estado && (
             <p className={`mensaje ${estado.tipo === 'ok' ? 'ok' : 'error'}`} role={estado.tipo === 'ok' ? 'status' : 'alert'}>{estado.texto}</p>
           )}

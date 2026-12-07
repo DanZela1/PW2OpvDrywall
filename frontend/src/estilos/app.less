@@ -479,3 +479,26 @@ header .subnav nav[aria-label="Administración"] {
     ul { gap: 6px 18px; }
     a { font-size: 0.9rem; }
 }
+
+// Formularios del panel de administración (crear / editar)
+.formulario-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+// Campo de formulario: etiqueta arriba y control debajo
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &--ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+button[aria-busy='true'] {
+  cursor: progress;
+}

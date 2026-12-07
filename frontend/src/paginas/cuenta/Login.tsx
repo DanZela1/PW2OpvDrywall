@@ -1,20 +1,17 @@
 
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
+import { guardarSesion } from '../../servicios/sesion';
+import type { UsuarioSesion } from '../../tipos';
 import './Cuenta.less';
 
 interface RespuestaLogin {
   token: string;
   tipo: string;
   expiraEn: string;
-  usuario: {
-    id: number;
-    nombre: string;
-    correo: string;
-    rol: 'admin' | 'cliente';
-  };
+  usuario: UsuarioSesion;
 }
 
 // Datos que pueden llegar desde otra pantalla: aviso de "cuenta creada" (Registro), correo ya escrito
@@ -34,6 +31,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
+  const [recordar, setRecordar] = useState(false);
 
   const iniciarSesion = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,11 +44,7 @@ export default function Login() {
         password,
       });
 
-      sessionStorage.setItem('token', respuesta.data.token);
-      sessionStorage.setItem(
-        'usuario',
-        JSON.stringify(respuesta.data.usuario)
-      );
+      guardarSesion(respuesta.data.token, respuesta.data.usuario, recordar);
 
       const esAdmin = respuesta.data.usuario.rol === 'admin';
       const inicio = esAdmin ? '/admin' : '/cuenta';
@@ -114,6 +108,15 @@ export default function Login() {
               autoComplete="current-password"
             />
           </div>
+
+          <label className="cuenta-auth__recordar">
+            <input
+              type="checkbox"
+              checked={recordar}
+              onChange={(e) => setRecordar(e.target.checked)}
+            />
+            Mantener la sesión iniciada en este equipo
+          </label>
 
           <Link
             to="/olvide-password"

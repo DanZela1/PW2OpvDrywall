@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { urlArchivo } from '../../api/archivos';
-import { usarLista } from '../../api/usarLista';
+import { urlArchivo } from '../../servicios/archivos';
+import { usarLista } from '../../hooks/usarLista';
 import Mensajes from '../../componentes/Mensajes';
 
 // Campos de cada servicio que devuelve GET /servicios (imagen es la ruta pública del archivo, o null)

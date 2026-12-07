@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
-import { ESTADOS_COTIZACION as ESTADOS, TRANSICIONES, dinero, type EstadoCotizacion as Estado } from '../../tipos';
+import { ESTADOS_COTIZACION as ESTADOS, TRANSICIONES, dinero, type EstadoCotizacion as Estado, type RespuestaLista } from '../../tipos';
 import { fecha, nombreEstado } from '../../utils/formato';
 
 // Pantalla /#/admin/cotizaciones. Endpoints: GET /cotizaciones y PATCH /cotizaciones/:id/estado.
@@ -23,7 +23,6 @@ interface Cotizacion {
   createdAt: string;
   proyecto: { id: number; codigo: string; estado: string } | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 
 const LIMITE = 10;
 

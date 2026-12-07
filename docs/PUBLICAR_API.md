@@ -57,7 +57,7 @@ Se escriben en el panel del hosting. **Nunca** se sube un archivo `.env` al repo
 | App React (`frontend/`) | Compilar con `VITE_API_URL=https://<tu-api>/api`. Esta variable se lee al compilar, no al abrir la página: si cambia, hay que volver a compilar |
 
 Las imágenes subidas se sirven fuera de `/api`: `https://<tu-api>/uploads/imagenes/<archivo>`.
-La app React arma esa dirección sola a partir de `VITE_API_URL` (`frontend/src/api/archivos.ts`).
+La app React arma esa dirección sola a partir de `VITE_API_URL` (`frontend/src/servicios/archivos.ts`).
 
 ## 6. Comprobación final
 

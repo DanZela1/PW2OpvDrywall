@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import { mensajeError, type RespuestaLista } from '../../tipos';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';
