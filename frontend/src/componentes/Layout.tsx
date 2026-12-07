@@ -16,10 +16,10 @@ const ENLACES_PUBLICOS = [
   { a: '/cotizar', texto: 'Cotizar' },
   { a: '/consulta', texto: 'Consultar proyecto' },
   { a: '/servicios', texto: 'Servicios' },
-  { a: '/fotos', texto: 'Fotos' },
-  { a: '/opiniones', texto: 'Opiniones' },
+  { a: '/galeria', texto: 'Galería' },
+  { a: '/testimonios', texto: 'Testimonios' },
   { a: '/faq', texto: 'Preguntas frecuentes' },
-  { a: '/postular', texto: 'Postular' },
+  { a: '/postular', texto: 'Trabaja con nosotros' },
   { a: '/contacto', texto: 'Contacto' },
 ];
 
@@ -112,7 +112,6 @@ export default function Layout() {
                   <>
                     <li><NavLink to="/login">Iniciar sesión</NavLink></li>
                     <li><NavLink to="/registro">Crear cuenta</NavLink></li>
-                    <li><NavLink to="/olvide-password">Olvidé mi contraseña</NavLink></li>
                   </>
                 ) : (
                   usuario.rol === 'cliente' && (

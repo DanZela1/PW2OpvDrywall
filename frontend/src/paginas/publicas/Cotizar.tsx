@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/cliente';
 import { mensajeError, type RespuestaLista } from '../../tipos';
 
@@ -15,6 +16,17 @@ type Campo = keyof Datos;
 type Errores = Partial<Record<Campo, string>>;
 
 const VACIO: Datos = { nombre: '', correo: '', telefono: '', tipoServicio: '', ubicacion: '', descripcion: '' };
+
+// Si hay sesión iniciada, el nombre y el correo de la cuenta se escriben solos (se pueden cambiar)
+function usuarioDeSesion(): { nombre: string; correo: string } | null {
+  if (!sessionStorage.getItem('token')) return null;
+  try {
+    const u = JSON.parse(sessionStorage.getItem('usuario') ?? 'null') as { nombre?: string; correo?: string } | null;
+    return u?.correo ? { nombre: u.nombre ?? '', correo: u.correo } : null;
+  } catch {
+    return null;
+  }
+}
 
 // Opciones de respaldo: se usan mientras carga la API o si la API no responde
 const SERVICIOS_BASE = [
@@ -51,7 +63,16 @@ function ErrorCampo({ id, texto }: { id: string; texto?: string | undefined }) {
 }
 
 export default function Cotizar() {
-  const [datos, setDatos] = useState<Datos>(VACIO);
+  const [parametros] = useSearchParams();
+  const usuario = usuarioDeSesion();
+  // Datos iniciales: los de la cuenta (si hay sesión) y el servicio elegido en la página de Servicios (?servicio=...)
+  const inicial = (): Datos => ({
+    ...VACIO,
+    nombre: usuario?.nombre ?? '',
+    correo: usuario?.correo ?? '',
+    tipoServicio: parametros.get('servicio') ?? '',
+  });
+  const [datos, setDatos] = useState<Datos>(inicial);
   const [errores, setErrores] = useState<Errores>({});
   const [servicios, setServicios] = useState<string[]>(SERVICIOS_BASE);
   const [enviando, setEnviando] = useState(false);
@@ -105,7 +126,7 @@ export default function Cotizar() {
         ubicacion: datos.ubicacion.trim(),
         descripcion: datos.descripcion.trim(),
       });
-      setDatos(VACIO);
+      setDatos({ ...VACIO, nombre: usuario?.nombre ?? '', correo: usuario?.correo ?? '' });
       setEstado({ tipo: 'ok', texto: '¡Solicitud enviada! Pronto nos pondremos en contacto contigo.' });
     } catch (e) {
       setEstado({ tipo: 'error', texto: mensajeError(e) });
@@ -153,6 +174,10 @@ export default function Cotizar() {
             {servicios.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
+            {/* Servicio que llegó en la dirección pero ya no está en el catálogo: se muestra para no perder la elección */}
+            {datos.tipoServicio && !servicios.includes(datos.tipoServicio) && (
+              <option value={datos.tipoServicio}>{datos.tipoServicio}</option>
+            )}
           </select>
           <ErrorCampo id="serviceError" texto={errores.tipoServicio} />
 
@@ -179,6 +204,17 @@ export default function Cotizar() {
           >
             {estado?.texto}
           </p>
+          {estado?.tipo === 'ok' && usuario && (
+            <p style={{ textAlign: 'center' }}>
+              Puedes ver su estado en <Link to="/cuenta/cotizaciones">Mis cotizaciones</Link>.
+            </p>
+          )}
+          {!usuario && (
+            <p style={{ textAlign: 'center', fontSize: '0.9rem', marginTop: 10 }}>
+              ¿Quieres ver el estado de tus solicitudes? <Link to="/login">Inicia sesión</Link> o{' '}
+              <Link to="/registro">crea una cuenta</Link> antes de enviarla.
+            </p>
+          )}
         </form>
       </div>
     </div>

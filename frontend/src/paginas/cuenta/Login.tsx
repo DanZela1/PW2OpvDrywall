@@ -1,8 +1,8 @@
 
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
 import './Cuenta.less';
 
 interface RespuestaLogin {
@@ -17,10 +17,20 @@ interface RespuestaLogin {
   };
 }
 
+// Datos que pueden llegar desde otra pantalla: aviso de "cuenta creada" (Registro), correo ya escrito
+// y la pantalla protegida a la que se quería entrar (RutaProtegida), para volver a ella después de iniciar sesión.
+interface EstadoNavegacion {
+  aviso?: string;
+  correo?: string;
+  desde?: string;
+}
+
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const estado = (location.state ?? {}) as EstadoNavegacion;
 
-  const [correo, setCorreo] = useState('');
+  const [correo, setCorreo] = useState(estado.correo ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -42,20 +52,16 @@ export default function Login() {
         JSON.stringify(respuesta.data.usuario)
       );
 
-      if (respuesta.data.usuario.rol === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/cuenta');
-      }
+      const esAdmin = respuesta.data.usuario.rol === 'admin';
+      const inicio = esAdmin ? '/admin' : '/cuenta';
+      // Vuelve a la pantalla que se pidió, si corresponde a su rol
+      const desde = estado.desde;
+      const destino = desde && (esAdmin ? desde.startsWith('/admin') : desde.startsWith('/cuenta')) ? desde : inicio;
+      navigate(destino, { replace: true });
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.error ||
-          'No se pudo iniciar sesión. Verifica tus datos.'
-        );
-      } else {
-        setError('Ocurrió un error inesperado.');
-      }
+      // 401 en el login significa datos incorrectos: se muestra el mensaje de la API ("Correo o contraseña incorrectos")
+      const texto = (err as { response?: { data?: { error?: string } } }).response?.data?.error;
+      setError(texto || mensajeError(err, 'No se pudo iniciar sesión. Verifica tus datos.'));
     } finally {
       setCargando(false);
     }
@@ -115,6 +121,12 @@ export default function Login() {
           >
             ¿Olvidaste tu contraseña?
           </Link>
+
+          {estado.aviso && !error && (
+            <p className="cuenta-auth__exito" role="status">
+              {estado.aviso}
+            </p>
+          )}
 
           {error && (
             <p className="cuenta-auth__error" role="alert">

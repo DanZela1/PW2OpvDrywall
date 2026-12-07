@@ -1,8 +1,9 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
+import { fecha } from '../../utils/formato';
 import './Cuenta.less';
 
 interface Cotizacion {
@@ -19,6 +20,8 @@ interface Cotizacion {
   total: number | null;
   usuarioId?: number | null;
   clienteId?: number | null;
+  createdAt: string;
+  proyecto?: { codigo: string; estado: string } | null;
 }
 
 const nombresEstados: Record<Cotizacion['estado'], string> = {
@@ -46,15 +49,7 @@ export default function MisCotizaciones() {
         }
       } catch (err) {
         if (activo) {
-          if (axios.isAxiosError(err)) {
-            setError(
-              err.response?.data?.mensaje ||
-              err.response?.data?.error ||
-              'No se pudieron cargar las cotizaciones.'
-            );
-          } else {
-            setError('Ocurrió un error inesperado.');
-          }
+          setError(mensajeError(err, 'No se pudieron cargar las cotizaciones.'));
         }
       } finally {
         if (activo) {
@@ -123,7 +118,7 @@ export default function MisCotizaciones() {
                 <div className="cuenta-cotizaciones__tarjeta-encabezado">
                   <div>
                     <h2>Cotización #{cotizacion.id}</h2>
-                    <p>{cotizacion.tipoServicio}</p>
+                    <p>{cotizacion.tipoServicio} · {fecha(cotizacion.createdAt)}</p>
                   </div>
 
                   <span
@@ -159,8 +154,32 @@ export default function MisCotizaciones() {
                   <h3>Descripción del proyecto</h3>
                   <p>{cotizacion.descripcion}</p>
                 </div>
+
+                {cotizacion.total === null && cotizacion.estado !== 'rechazada' && (
+                  <p className="cuenta-cotizaciones__nota">
+                    Nuestro equipo está revisando tu solicitud; los montos aparecerán aquí cuando preparemos tu cotización.
+                  </p>
+                )}
+
+                {cotizacion.proyecto && (
+                  <p className="cuenta-cotizaciones__nota">
+                    Proyecto <strong>{cotizacion.proyecto.codigo}</strong> ({cotizacion.proyecto.estado}).{' '}
+                    <Link
+                      to={`/consulta?correo=${encodeURIComponent(cotizacion.correo)}&codigo=${encodeURIComponent(cotizacion.proyecto.codigo)}`}
+                      className="cuenta-auth__enlace"
+                    >
+                      Ver el avance
+                    </Link>
+                  </p>
+                )}
               </article>
             ))}
+
+            <div style={{ textAlign: 'center' }}>
+              <Link to="/cotizar" className="cuenta-cotizaciones__boton" style={{ display: 'inline-block', width: 'auto' }}>
+                Solicitar otra cotización
+              </Link>
+            </div>
           </div>
         )}
       </div>

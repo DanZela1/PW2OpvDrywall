@@ -6,5 +6,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
-  server: { port: 5174, strictPort: true },
+  server: {
+    port: 5174,
+    strictPort: true,
+    // La app reutiliza los estilos (styles/) y las imágenes (assets/) de la raíz del repositorio.
+    // Sin esto, el servidor de desarrollo responde 403 a las imágenes que piden los estilos (fondos de Inicio y Servicios).
+    fs: { allow: ['..'] },
+  },
 });

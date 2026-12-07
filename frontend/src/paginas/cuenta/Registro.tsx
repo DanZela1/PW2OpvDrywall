@@ -1,8 +1,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
 import './Cuenta.less';
 
 export default function Registro() {
@@ -19,6 +19,16 @@ export default function Registro() {
     e.preventDefault();
     setError('');
 
+    if (!nombre.trim()) {
+      setError('Escribe tu nombre completo.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      setError('Escribe un correo válido, por ejemplo nombre@correo.com.');
+      return;
+    }
+
     if (password !== confirmarPassword) {
       setError('Las contraseñas no coinciden');
       return;
@@ -33,22 +43,18 @@ export default function Registro() {
 
     try {
       await api.post('/auth/registro', {
-        nombre,
-        correo,
+        nombre: nombre.trim(),
+        correo: correo.trim(),
         password,
       });
 
-      navigate('/login', { replace: true });
+      // En el login se muestra el aviso de cuenta creada y el correo ya escrito
+      navigate('/login', {
+        replace: true,
+        state: { aviso: '¡Tu cuenta se creó correctamente! Ya puedes iniciar sesión.', correo: correo.trim() },
+      });
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.mensaje ||
-          err.response?.data?.error ||
-          'No se pudo completar el registro.'
-        );
-      } else {
-        setError('Ocurrió un error inesperado.');
-      }
+      setError(mensajeError(err, 'No se pudo completar el registro.'));
     } finally {
       setCargando(false);
     }
@@ -69,6 +75,7 @@ export default function Registro() {
         <form
           className="cuenta-auth__formulario"
           onSubmit={registrarUsuario}
+          noValidate
         >
           <div className="cuenta-auth__campo">
             <label htmlFor="nombre">
@@ -81,7 +88,6 @@ export default function Registro() {
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Ingresa tu nombre completo"
-              required
               autoComplete="name"
             />
           </div>
@@ -97,7 +103,6 @@ export default function Registro() {
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
               placeholder="ejemplo@correo.com"
-              required
               autoComplete="email"
             />
           </div>
@@ -112,12 +117,12 @@ export default function Registro() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Ingresa una contraseña"
-              minLength={6}
+              placeholder="Mínimo 6 caracteres"
               maxLength={72}
-              required
               autoComplete="new-password"
+              aria-describedby="password-ayuda"
             />
+            <small id="password-ayuda" className="cuenta-auth__ayuda">Entre 6 y 72 caracteres.</small>
           </div>
 
           <div className="cuenta-auth__campo">
@@ -130,10 +135,8 @@ export default function Registro() {
               type="password"
               value={confirmarPassword}
               onChange={(e) => setConfirmarPassword(e.target.value)}
-              placeholder="Confirma tu contraseña"
-              minLength={6}
+              placeholder="Vuelve a escribir la contraseña"
               maxLength={72}
-              required
               autoComplete="new-password"
             />
           </div>

@@ -1,5 +1,3 @@
-import { isAxiosError } from 'axios';
-
 // Forma de todos los listados de la API: { total, pagina, limite, datos }
 export interface RespuestaLista<T> {
   total: number;
@@ -63,8 +61,9 @@ export interface Cliente {
   notas: string | null;
 }
 
-export type EstadoProyecto = 'Cotización enviada' | 'En ejecución' | 'Finalizado';
-export const ESTADOS_PROYECTO: EstadoProyecto[] = ['Cotización enviada', 'En ejecución', 'Finalizado'];
+// Etapas del proyecto, en orden (mismas que models/Proyecto.ts del backend)
+export type EstadoProyecto = 'Cotización enviada' | 'Cotización aceptada' | 'En ejecución' | 'Finalizado';
+export const ESTADOS_PROYECTO: EstadoProyecto[] = ['Cotización enviada', 'Cotización aceptada', 'En ejecución', 'Finalizado'];
 
 export interface Proyecto {
   id: number;
@@ -75,14 +74,8 @@ export interface Proyecto {
   cotizacionId: number | null;
 }
 
-// La API siempre responde los errores como { error, errores?: [{ mensaje }] }
-export function mensajeError(e: unknown): string {
-  if (isAxiosError(e)) {
-    const d = e.response?.data as { error?: string; errores?: { mensaje: string }[] } | undefined;
-    return d?.errores?.map((x) => x.mensaje).join(' · ') || d?.error || 'No se pudo conectar con la API.';
-  }
-  return 'Ocurrió un error inesperado.';
-}
+// Mensaje de error para mostrar (una sola implementación, en api/errores.ts)
+export { mensajeError } from './api/errores';
 
 // Dinero: null significa "la cotización aún no tiene detalle"
 export const dinero = (n: number | null | undefined): string => (n === null || n === undefined ? '—' : `L ${n.toFixed(2)}`);

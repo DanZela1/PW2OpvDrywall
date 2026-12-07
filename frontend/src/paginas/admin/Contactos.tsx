@@ -7,10 +7,10 @@ import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import { fechaHora as fecha } from '../../utils/formato';
 
 interface Contacto { id: number; nombre: string; correo: string; mensaje: string; leido: boolean; createdAt: string }
 const LIMITE = 10;
-const fecha = (valor: string) => new Date(valor).toLocaleString('es-HN');
 
 export default function Contactos() {
   const [lista, setLista] = useState<RespuestaLista<Contacto> | null>(null);

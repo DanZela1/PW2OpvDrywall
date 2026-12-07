@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
 import './Cuenta.less';
 
 interface Usuario {
@@ -29,15 +29,7 @@ export default function MiCuenta() {
         }
       } catch (err) {
         if (activo) {
-          if (axios.isAxiosError(err)) {
-            setError(
-              err.response?.data?.mensaje ||
-              err.response?.data?.error ||
-              'No se pudieron obtener los datos del usuario.'
-            );
-          } else {
-            setError('Ocurrió un error inesperado.');
-          }
+          setError(mensajeError(err, 'No se pudieron obtener los datos del usuario.'));
         }
       } finally {
         if (activo) {

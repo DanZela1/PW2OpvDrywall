@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Aplicación React (TypeScript) de OPV Drywall. Pantallas vacías: la lógica, el diseño y el paso del sitio actual a React quedan pendientes.",
+  "description": "Aplicación React (TypeScript) de OPV Drywall: cuentas de cliente, consulta de proyectos y panel de administración.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -126,7 +126,7 @@ const cambiarEstado = h(async (req, res) => {
       proyecto = await Proyecto.findOne({ where: { cotizacionId: actual.id }, transaction: t });
       if (!proyecto) {
         proyecto = await crearProyecto(
-          { clienteCorreo: actual.correo, cotizacionId: actual.id },
+          { clienteCorreo: actual.correo, cotizacionId: actual.id, estado: 'Cotización aceptada' },
           req.user!.id,
           `Proyecto creado al aceptar la cotización #${actual.id}`,
           t,
@@ -168,7 +168,14 @@ const historial = h(async (req, res) => {
 
 // GET /mias: las cotizaciones del cliente que inició sesión
 const listarMias = h(async (req, res) => {
-  res.json(await Cotizacion.findAll({ where: { usuarioId: req.user!.id }, order: [['id', 'DESC']] }));
+  res.json(
+    await Cotizacion.findAll({
+      where: { usuarioId: req.user!.id },
+      // El proyecto (si ya existe) para que el cliente vea su código de seguimiento
+      include: [{ model: Proyecto, as: 'proyecto', attributes: ['codigo', 'estado'] }],
+      order: [['id', 'DESC']],
+    }),
+  );
 });
 
 // POST /con-detalle (admin): TRANSACCIÓN de varios modelos

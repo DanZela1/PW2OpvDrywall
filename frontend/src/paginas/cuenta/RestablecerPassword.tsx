@@ -1,8 +1,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import axios from 'axios';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
 import './Cuenta.less';
 
 export default function RestablecerPassword() {
@@ -54,15 +54,7 @@ export default function RestablecerPassword() {
       setPassword('');
       setConfirmarPassword('');
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.mensaje ||
-          err.response?.data?.error ||
-          'No se pudo restablecer la contraseña.'
-        );
-      } else {
-        setError('Ocurrió un error inesperado.');
-      }
+      setError(mensajeError(err, 'No se pudo restablecer la contraseña.'));
     } finally {
       setCargando(false);
     }

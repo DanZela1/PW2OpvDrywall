@@ -1,8 +1,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { api } from '../../api/cliente';
+import { mensajeError } from '../../api/errores';
 import './Cuenta.less';
 
 export default function OlvidePassword() {
@@ -20,20 +20,12 @@ export default function OlvidePassword() {
     try {
       const respuesta = await api.post<{ mensaje: string }>(
         '/auth/olvide-password',
-        { correo }
+        { correo: correo.trim() }
       );
 
       setMensaje(respuesta.data.mensaje);
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.mensaje ||
-          err.response?.data?.error ||
-          'No se pudo procesar la solicitud.'
-        );
-      } else {
-        setError('Ocurrió un error inesperado.');
-      }
+      setError(mensajeError(err, 'No se pudo procesar la solicitud.'));
     } finally {
       setCargando(false);
     }

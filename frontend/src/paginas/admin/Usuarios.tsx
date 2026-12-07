@@ -7,13 +7,13 @@ import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import { fecha } from '../../utils/formato';
 
 interface Usuario { id: number; nombre: string; correo: string; rol: 'admin' | 'cliente'; createdAt: string }
 interface Formulario { nombre: string; correo: string; password: string; rol: 'admin' | 'cliente' }
 const VACIO: Formulario = { nombre: '', correo: '', password: '', rol: 'cliente' };
 const LIMITE = 10;
 const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 5 };
-const fecha = (valor: string) => new Date(valor).toLocaleDateString('es-HN');
 
 export default function Usuarios() {
   const [lista, setLista] = useState<RespuestaLista<Usuario> | null>(null); const [yo, setYo] = useState<UsuarioAdminSesion | null>(null);

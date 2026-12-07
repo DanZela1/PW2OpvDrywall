@@ -8,6 +8,7 @@ import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import { fecha, nombreEstado } from '../../utils/formato';
 
 interface Testimonio {
   id: number; nombre: string; rol: string | null; texto: string; calificacion: number | null;
@@ -15,7 +16,6 @@ interface Testimonio {
 }
 const LIMITE = 10;
 const estados = ['pendiente', 'aprobado', 'rechazado'] as const;
-const fecha = (valor: string) => new Date(valor).toLocaleDateString('es-HN');
 
 export default function Testimonios() {
   const [lista, setLista] = useState<RespuestaLista<Testimonio> | null>(null);
@@ -64,7 +64,7 @@ export default function Testimonios() {
       <input aria-label="Buscar testimonios" placeholder="Buscar nombre o texto" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { setPagina(1); setQ(busqueda.trim()); } }} />
       <button onClick={() => { setPagina(1); setQ(busqueda.trim()); }}>Buscar</button>
       <select aria-label="Filtrar por estado" value={estado} onChange={(e) => { setPagina(1); setEstado(e.target.value); }}>
-        <option value="">Todos los estados</option>{estados.map((x) => <option key={x} value={x}>{x}</option>)}
+        <option value="">Todos los estados</option>{estados.map((x) => <option key={x} value={x}>{nombreEstado(x)}</option>)}
       </select>
     </div>
     {!lista && !error && <p>Cargando testimonios…</p>}

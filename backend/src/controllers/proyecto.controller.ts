@@ -22,6 +22,16 @@ const crear = h(async (req, res) => {
   const cotizacion = datos.cotizacionId ? await Cotizacion.findByPk(datos.cotizacionId) : null;
   if (!datos.clienteCorreo && cotizacion) datos.clienteCorreo = cotizacion.correo;
 
+  // Una cotización genera como máximo un proyecto: se avisa con un mensaje claro en vez del error de la base
+  if (cotizacion) {
+    const existente = await Proyecto.findOne({ where: { cotizacionId: cotizacion.id } });
+    if (existente) {
+      throw new ApiError(409, `La cotización #${cotizacion.id} ya tiene el proyecto ${existente.codigo}`);
+    }
+    // Si la cotización ya fue aceptada y no se indicó etapa, el proyecto empieza en "Cotización aceptada"
+    if (!datos.estado && cotizacion.estado === 'aceptada') datos.estado = 'Cotización aceptada';
+  }
+
   const proyecto = await sequelize.transaction((t) =>
     crearProyecto(datos as Parameters<typeof crearProyecto>[0], req.user!.id, comentario || 'Proyecto creado', t),
   );
