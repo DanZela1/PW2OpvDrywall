@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import { mensajeError } from '../../tipos';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';

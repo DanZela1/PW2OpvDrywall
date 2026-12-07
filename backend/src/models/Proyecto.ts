@@ -2,7 +2,9 @@ import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
 import type { Modelos } from './index';
 
-export const ESTADOS = ['Cotización enviada', 'En ejecución', 'Finalizado'] as const;
+// Etapas del proyecto, en orden. "Cotización aceptada" es la etapa con la que nace un proyecto al aceptar su cotización.
+export const ESTADOS = ['Cotización enviada', 'Cotización aceptada', 'En ejecución', 'Finalizado'] as const;
+export type EstadoProyecto = (typeof ESTADOS)[number];
 
 export interface ProyectoAtributos {
   id: number;

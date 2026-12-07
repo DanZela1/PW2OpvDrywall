@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import { mensajeError, type RespuestaLista } from '../../tipos';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Mensajes from '../../componentes/Mensajes';
@@ -7,6 +7,7 @@ import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
 import Etiqueta from '../../componentes/Etiqueta';
 import Cargando from '../../componentes/Cargando';
+import { fecha, nombreEstado } from '../../utils/formato';
 
 // Pantalla /#/admin/postulaciones. Endpoints: GET /postulaciones, PATCH /postulaciones/:id/estado,
 // GET /postulaciones/:id/cv (archivo privado: se descarga con el token de administrador) y DELETE /postulaciones/:id.
@@ -25,7 +26,6 @@ interface Postulacion {
 }
 
 const LIMITE = 10;
-const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-HN');
 
 export default function Postulaciones() {
   const [lista, setLista] = useState<RespuestaLista<Postulacion> | null>(null);
@@ -108,7 +108,7 @@ export default function Postulaciones() {
         <button type="button" onClick={buscar}>Buscar</button>
         <select aria-label="Filtrar por estado" value={estado} onChange={(e) => { setPagina(1); setEstado(e.target.value); }}>
           <option value="">Todos los estados</option>
-          {ESTADOS.map((x) => <option key={x} value={x}>{x}</option>)}
+          {ESTADOS.map((x) => <option key={x} value={x}>{nombreEstado(x)}</option>)}
         </select>
       </div>
 
@@ -133,7 +133,7 @@ export default function Postulaciones() {
                     aria-label={`Cambiar el estado de ${p.nombre}`} value={p.estado}
                     onChange={(e) => void cambiarEstado(p, e.target.value as Estado)}
                   >
-                    {ESTADOS.map((x) => <option key={x} value={x}>{x}</option>)}
+                    {ESTADOS.map((x) => <option key={x} value={x}>{nombreEstado(x)}</option>)}
                   </select>
                   <button type="button" className="peligro" onClick={() => void eliminar(p)}>Eliminar</button>
                 </div>,

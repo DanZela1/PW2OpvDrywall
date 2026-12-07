@@ -7,8 +7,8 @@ import crearCrud from '../utils/crudFactory';
 const { Usuario } = models;
 
 // Si se envía password, se guarda su hash en passwordHash
-const aplicarHash = async (_req: Request, { password, ...resto }: Record<string, any>) =>
-  password === undefined ? resto : { ...resto, passwordHash: await bcrypt.hash(password, 10) };
+const aplicarHash = async (_req: Request, { password, ...resto }: Record<string, unknown>) =>
+  password === undefined ? resto : { ...resto, passwordHash: await bcrypt.hash(String(password), 10) };
 
 export default crearCrud(Usuario, {
   nombre: 'Usuario',
