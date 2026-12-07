@@ -15,7 +15,7 @@ const ACCESOS = [
   { a: '/cotizar', titulo: 'Pide tu cotización', texto: 'Cuéntanos tu proyecto y te respondemos pronto.' },
   { a: '/servicios', titulo: 'Nuestros servicios', texto: 'Instalación y acabado de drywall residencial y comercial.' },
   { a: '/consulta', titulo: 'Consulta tu proyecto', texto: 'Sigue el avance con tu código y tu correo.' },
-  { a: '/fotos', titulo: 'Mira nuestro trabajo', texto: 'Galería de proyectos terminados.' },
+  { a: '/galeria', titulo: 'Mira nuestro trabajo', texto: 'Galería de proyectos terminados.' },
 ] as const;
 
 export default function Inicio() {
@@ -45,10 +45,8 @@ export default function Inicio() {
 
       <section className="about-us" aria-labelledby="about-title">
         <div className="container">
-          <h2 id="about-title" className="section-title">Quiénes somos</h2>
-
           <div className="mission-vision-card">
-            <h3>QUIÉNES SOMOS</h3>
+            <h3 id="about-title">QUIÉNES SOMOS</h3>
             <p>
               OPV Drywall es una empresa hondureño-canadiense especializada en instalación y acabado de drywall con más de
               15 años de experiencia en Canadá.

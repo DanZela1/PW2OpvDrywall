@@ -4,7 +4,7 @@ Pasos para dejar la API (`backend/`) en un hosting y conectarla con el sitio y c
 Hoy la API solo corre en la computadora de cada integrante; el sitio de GitHub Pages no puede usarla hasta completar esta guía.
 
 > **Antes de empezar:** el backend de cotizaciones, proyectos y correos debe estar estable en `main`, y el administrador
-> debe tener una contraseña propia (no `Admin123!`).
+> debe tener una contraseña propia en `ADMIN_PASSWORD` (no el valor de ejemplo de `.env.example`).
 
 ## 1. Qué debe ofrecer el hosting
 
@@ -35,7 +35,8 @@ Se escriben en el panel del hosting. **Nunca** se sube un archivo `.env` al repo
 | `PORT` | El que asigne el hosting | Muchos hostings la definen solos; en ese caso no se toca |
 | `JWT_SECRET` | Una frase larga y nueva | No reutilizar la de desarrollo |
 | `CORS_ORIGINS` | `https://danzela1.github.io` | Sin `/` al final y sin la ruta `/PW2OpvDrywall`: el origen es solo protocolo y dominio. Si la app React se publica en otro dominio, se agrega separado por coma |
-| `FRONTEND_URL` | Dirección pública del front | Se usa en los enlaces de los correos |
+| `FRONTEND_URL` | `https://danzela1.github.io/PW2OpvDrywall` | Sitio público: botón "Ir al sitio" de los correos |
+| `APP_URL` | `https://danzela1.github.io/PW2OpvDrywall/app` | App React: enlaces de recuperar contraseña, iniciar sesión y "Consultar mi proyecto" |
 | `TRUST_PROXY` | `1` | Para que el límite de peticiones cuente la IP del visitante y no la del proxy del hosting |
 | `UPLOADS_DIR` | Ruta del disco persistente, por ejemplo `/data/uploads` | La API crea dentro `imagenes/`, `testimonios/` y `cv/` |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Los que entregue el proveedor de MySQL | `DB_NAME` sigue siendo `opv_drywall` si el proveedor deja elegirlo |
@@ -56,7 +57,7 @@ Se escriben en el panel del hosting. **Nunca** se sube un archivo `.env` al repo
 | App React (`frontend/`) | Compilar con `VITE_API_URL=https://<tu-api>/api`. Esta variable se lee al compilar, no al abrir la página: si cambia, hay que volver a compilar |
 
 Las imágenes subidas se sirven fuera de `/api`: `https://<tu-api>/uploads/imagenes/<archivo>`.
-La app React arma esa dirección sola a partir de `VITE_API_URL` (`frontend/src/api/archivos.ts`).
+La app React arma esa dirección sola a partir de `VITE_API_URL` (`frontend/src/servicios/archivos.ts`).
 
 ## 6. Comprobación final
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { mensajeError, type RespuestaLista } from '../tipos';
-import { api } from './cliente';
+import { api } from '../servicios/cliente';
 
 // Pide un listado a la API ({ total, pagina, limite, datos }) y devuelve los datos con su estado de carga y de error
 export function usarLista<T>(ruta: string, params: Record<string, unknown> = {}) {

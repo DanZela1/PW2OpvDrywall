@@ -11,6 +11,7 @@ export interface ProyectoHistorialAtributos {
   estadoNuevo: string;
   comentario: string | null;
   usuarioId?: number | null; // admin que hizo el cambio; la agrega la relación con Usuario
+  readonly createdAt?: Date; // la agrega Sequelize (timestamps)
 }
 
 type HistorialCreacion = Optional<ProyectoHistorialAtributos, 'id' | 'estadoAnterior' | 'comentario'>;

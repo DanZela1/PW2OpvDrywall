@@ -99,6 +99,14 @@ const cambiarEstado = h(async (req, res) => {
       );
     }
 
+    // Una cotización sin precios (total 0 o sin detalle) no se puede aceptar: primero hay que editar sus líneas
+    if (estado === 'aceptada' && !(Number(actual.total) > 0)) {
+      throw new ApiError(
+        409,
+        'No se puede aceptar una cotización sin precios (total L 0.00). Primero agrega o edita sus líneas con "Editar líneas".',
+      );
+    }
+
     await actual.update({ estado }, { transaction: t });
     await CotizacionHistorial.create(
       {
@@ -118,7 +126,7 @@ const cambiarEstado = h(async (req, res) => {
       proyecto = await Proyecto.findOne({ where: { cotizacionId: actual.id }, transaction: t });
       if (!proyecto) {
         proyecto = await crearProyecto(
-          { clienteCorreo: actual.correo, cotizacionId: actual.id },
+          { clienteCorreo: actual.correo, cotizacionId: actual.id, estado: 'Cotización aceptada' },
           req.user!.id,
           `Proyecto creado al aceptar la cotización #${actual.id}`,
           t,
@@ -160,7 +168,14 @@ const historial = h(async (req, res) => {
 
 // GET /mias: las cotizaciones del cliente que inició sesión
 const listarMias = h(async (req, res) => {
-  res.json(await Cotizacion.findAll({ where: { usuarioId: req.user!.id }, order: [['id', 'DESC']] }));
+  res.json(
+    await Cotizacion.findAll({
+      where: { usuarioId: req.user!.id },
+      // El proyecto (si ya existe) para que el cliente vea su código de seguimiento
+      include: [{ model: Proyecto, as: 'proyecto', attributes: ['codigo', 'estado'] }],
+      order: [['id', 'DESC']],
+    }),
+  );
 });
 
 // POST /con-detalle (admin): TRANSACCIÓN de varios modelos

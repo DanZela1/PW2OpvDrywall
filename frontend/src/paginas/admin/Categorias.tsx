@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import type { RespuestaLista } from '../../tipos';
 
 // Pantalla /#/admin/categorias. Endpoints: CRUD /categorias-galeria (GET, POST, PUT /:id, DELETE /:id).
 interface Categoria {
@@ -13,12 +15,10 @@ interface Categoria {
   descripcion: string | null;
   activa: boolean;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { nombre: string; descripcion: string; activa: boolean }
 
 const VACIO: Formulario = { nombre: '', descripcion: '', activa: true };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Categorias() {
   const [lista, setLista] = useState<RespuestaLista<Categoria> | null>(null);
@@ -29,6 +29,7 @@ export default function Categorias() {
   const [editando, setEditando] = useState<number | null>(null); // id de la categoría en edición (null = crear)
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
 
   const cargar = useCallback(() => {
     api
@@ -43,6 +44,7 @@ export default function Categorias() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     // La descripción es opcional: si está vacía no se envía (la API no acepta texto vacío)
@@ -59,6 +61,8 @@ export default function Categorias() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar la categoría.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -84,15 +88,15 @@ export default function Categorias() {
 
   return (
     <PaginaAdmin titulo="Categorías de galería">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nueva categoría' : `Editando categoría #${editando}`}</h3>
-        <label style={campo}>Nombre *<input required maxLength={60} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></label>
-        <label style={campo}>Descripción<input maxLength={255} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
+        <label className="campo">Nombre *<input required maxLength={60} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></label>
+        <label className="campo">Descripción<input maxLength={255} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} /></label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <input type="checkbox" checked={form.activa} onChange={(e) => setForm({ ...form, activa: e.target.checked })} /> Activa (visible en el sitio)
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear categoría' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear categoría' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
