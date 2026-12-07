@@ -5,11 +5,11 @@ const ROLES = ['admin', 'cliente'];
 
 const password = (requerido: boolean): ValidationChain => {
   const base = requerido
-    ? body('password').exists({ values: 'null' }).withMessage('password es obligatorio').bail()
+    ? body('password').exists({ values: 'null' }).withMessage('La contraseña es obligatoria').bail()
     : body('password').optional();
   return base
-    .isString().withMessage('password debe ser texto').bail()
-    .isLength({ min: 6, max: 72 }).withMessage('password debe tener entre 6 y 72 caracteres');
+    .isString().withMessage('La contraseña debe ser texto').bail()
+    .isLength({ min: 6, max: 72 }).withMessage('La contraseña debe tener entre 6 y 72 caracteres');
 };
 
 export const id = idRegla;

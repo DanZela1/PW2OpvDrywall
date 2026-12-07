@@ -1,4 +1,4 @@
-import { usarLista } from '../../api/usarLista';
+import { usarLista } from '../../hooks/usarLista';
 import Mensajes from '../../componentes/Mensajes';
 
 // Campos de cada pregunta que devuelve GET /preguntas-frecuentes (el público solo recibe las activas)

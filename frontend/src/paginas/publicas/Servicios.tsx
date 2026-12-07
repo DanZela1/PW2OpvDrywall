@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { urlArchivo } from '../../api/archivos';
-import { usarLista } from '../../api/usarLista';
+import { Link } from 'react-router-dom';
+import { urlArchivo } from '../../servicios/archivos';
+import { usarLista } from '../../hooks/usarLista';
 import Mensajes from '../../componentes/Mensajes';
 
 // Campos de cada servicio que devuelve GET /servicios (imagen es la ruta pública del archivo, o null)
@@ -26,7 +27,7 @@ export default function Servicios() {
   return (
     <>
       <section className="caja-np">
-        <h1 className="h1-np">Nuestros Programas</h1>
+        <h1 className="h1-np">Nuestros servicios</h1>
       </section>
 
       <section className="t-contenedor">
@@ -62,7 +63,9 @@ export default function Servicios() {
                       <strong>{t.nombre}</strong>
                       <div className="c-descripcion">{t.descripcion}</div>
                     </div>
-                    <div className="card-bottom" />
+                    <div className="card-bottom">
+                      <Link to={`/cotizar?servicio=${encodeURIComponent(t.nombre)}`}>Solicitar cotización →</Link>
+                    </div>
                   </div>
                 </div>
               );
