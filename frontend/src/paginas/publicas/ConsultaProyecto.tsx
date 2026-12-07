@@ -1,8 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import ErrorCampo from '../../componentes/ErrorCampo';
 import { mensajeError, ESTADOS_PROYECTO } from '../../tipos';
+import { fechaHora as fecha } from '../../utils/formato';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Un paso de la línea de tiempo: cuándo cambió el estado y el comentario que dejó el equipo
 interface Paso {
@@ -34,7 +36,6 @@ function validar(d: Datos): Errores {
   return e;
 }
 
-const fecha = (iso: string) => new Date(iso).toLocaleString('es-HN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function ConsultaProyecto() {
   // Los enlaces de los correos traen los datos:  /#/consulta?correo=...&codigo=...
@@ -54,8 +55,17 @@ export default function ConsultaProyecto() {
     setErrores((e) => ({ ...e, [campo]: undefined }));
   };
 
+  // Si el enlace del correo trae el correo y el código, la consulta se hace sola al abrir la pantalla
+  useEffect(() => {
+    if (params.get('correo') && params.get('codigo')) void buscar(datos);
+  }, []);
+
   async function consultar(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
+    await buscar(datos);
+  }
+
+  async function buscar(datos: Datos) {
     const encontrados = validar(datos);
     setErrores(encontrados);
     setResultado(null);
@@ -105,7 +115,7 @@ export default function ConsultaProyecto() {
           />
           <ErrorCampo id="consulta-codigo-error" texto={errores.codigo} />
 
-          <button type="submit" disabled={consultando}>{consultando ? 'Consultando...' : 'Consultar'}</button>
+          <BotonEnviar cargando={consultando} textoCargando="Consultando…">Consultar</BotonEnviar>
           <p className={`form-status ${error ? 'status-error' : ''}`} role="status" aria-live="polite">
             {error}
           </p>

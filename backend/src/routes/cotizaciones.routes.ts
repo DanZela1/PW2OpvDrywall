@@ -486,7 +486,7 @@ router.put('/:id', auth, soloAdmin, v.actualizar, validar, c.actualizar);
  *                       example: OPV-2026-0001
  *                     estado:
  *                       type: string
- *                       example: Cotización enviada
+ *                       example: Cotización aceptada
  *       400:
  *         description: Estado inválido
  *       401:

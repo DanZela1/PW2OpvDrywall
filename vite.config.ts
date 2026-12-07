@@ -19,6 +19,24 @@ const prefijarEnlaces = (base: string): Plugin => ({
   },
 })
 
+// En producción la app React se publica dentro del sitio, en /app/ (ver .github/workflows/deploy.yml).
+// En desarrollo corre aparte en el puerto 5174: este plugin redirige ahí los enlaces /app/... del menú.
+const redirigirAppReact = (): Plugin => ({
+  name: 'redirigir-app-react',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url === '/app' || req.url?.startsWith('/app/')) {
+        res.statusCode = 302
+        res.setHeader('Location', `http://localhost:5174${req.url.slice(4) || '/'}`)
+        res.end()
+        return
+      }
+      next()
+    })
+  },
+})
+
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? baseProduccion : '/',
 
@@ -36,6 +54,7 @@ export default defineConfig(({ command }) => ({
         porqueOpv: 'html/porqueOpv.html',
         preguntasFrecuentes: 'html/preguntasFrecuentes.html',
         terminosYcondiciones: 'html/terminosYcondiciones.html',
+        privacidad: 'html/privacidad.html',
         testimonios: 'html/testimonios.html',
       }
     }
@@ -48,8 +67,10 @@ export default defineConfig(({ command }) => ({
 
   plugins: [
     prefijarEnlaces(baseProduccion),
+    redirigirAppReact(),
     handlebars({
       partialDirectory: './partials',
+      context: { anio: new Date().getFullYear() }, // año del pie de página ({{anio}} en partials/footer.hbs)
     }),
     purgecss({
       content: [

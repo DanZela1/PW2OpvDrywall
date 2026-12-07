@@ -1,24 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import { ESTADOS_COTIZACION as ESTADOS, TRANSICIONES, dinero, type EstadoCotizacion as Estado, type RespuestaLista } from '../../tipos';
+import { fecha, nombreEstado } from '../../utils/formato';
 
 // Pantalla /#/admin/cotizaciones. Endpoints: GET /cotizaciones y PATCH /cotizaciones/:id/estado.
-type Estado = 'pendiente' | 'en_revision' | 'enviada' | 'aceptada' | 'rechazada';
-const ESTADOS: Estado[] = ['pendiente', 'en_revision', 'enviada', 'aceptada', 'rechazada'];
-// Mismo flujo que TRANSICIONES del backend (models/Cotizacion.ts): desde cada estado, a cuáles se puede pasar
-const TRANSICIONES: Record<Estado, Estado[]> = {
-  pendiente: ['en_revision', 'enviada', 'rechazada'],
-  en_revision: ['enviada', 'rechazada'],
-  enviada: ['aceptada', 'rechazada'],
-  aceptada: [],
-  rechazada: ['pendiente'],
-};
+// El flujo de estados (TRANSICIONES) está en tipos.ts y es el mismo que valida el backend.
 
 interface Cotizacion {
   id: number;
@@ -30,7 +23,6 @@ interface Cotizacion {
   createdAt: string;
   proyecto: { id: number; codigo: string; estado: string } | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 
 const LIMITE = 10;
 
@@ -54,11 +46,26 @@ export default function Cotizaciones() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  // Pide confirmación (y un comentario opcional para el cliente) antes de cambiar el estado.
+  // Cancelar el cuadro de diálogo no cambia nada.
   const cambiarEstado = async (c: Cotizacion, nuevo: Estado) => {
     setAviso(null);
+    setError(null);
+    const comentario = window.prompt(
+      `¿Pasar la cotización #${c.id} de «${nombreEstado(c.estado)}» a «${nombreEstado(nuevo)}»?\n` +
+        'El cliente recibirá un correo. Puedes escribir un comentario para él (opcional) y pulsar Aceptar.',
+      '',
+    );
+    if (comentario === null) return;
     try {
-      await api.patch(`/cotizaciones/${c.id}/estado`, { estado: nuevo });
-      setAviso(`Cotización #${c.id}: ${c.estado} → ${nuevo}`);
+      const { data } = await api.patch<{ proyecto: { codigo: string } | null }>(`/cotizaciones/${c.id}/estado`, {
+        estado: nuevo,
+        ...(comentario.trim() && { comentario: comentario.trim().slice(0, 500) }),
+      });
+      setAviso(
+        `Cotización #${c.id}: «${nombreEstado(c.estado)}» → «${nombreEstado(nuevo)}».` +
+          (data.proyecto ? ` Se creó el proyecto ${data.proyecto.codigo}.` : ''),
+      );
       cargar();
     } catch (e) {
       setError(mensajeError(e, 'No se pudo cambiar el estado.'));
@@ -78,7 +85,7 @@ export default function Cotizaciones() {
         <button onClick={() => { setPagina(1); setQ(busqueda.trim()); }}>Buscar</button>
         <select value={estado} onChange={(e) => { setPagina(1); setEstado(e.target.value); }} aria-label="Filtrar por estado">
           <option value="">Todos los estados</option>
-          {ESTADOS.map((s) => <option key={s} value={s}>{s}</option>)}
+          {ESTADOS.map((s) => <option key={s} value={s}>{nombreEstado(s)}</option>)}
         </select>
         <Link to="/admin/cotizaciones/nueva">+ Nueva cotización</Link>
       </div>
@@ -98,20 +105,28 @@ export default function Cotizaciones() {
                 <>{c.nombre}<br /><small>{c.correo}</small></>,
                 c.tipoServicio,
                 <Etiqueta valor={c.estado} />,
-                c.total === null ? '—' : c.total.toFixed(2),
+                dinero(c.total),
                 c.proyecto ? c.proyecto.codigo : '—',
-                new Date(c.createdAt).toLocaleDateString(),
+                fecha(c.createdAt),
                 TRANSICIONES[c.estado].length === 0 ? (
                   <small>Estado final</small>
                 ) : (
+                  <>
+                  {!(Number(c.total) > 0) && (
+                    <><Link to={`/admin/cotizaciones/${c.id}`}><small>Agregar precios</small></Link><br /></>
+                  )}
                   <select
                     value=""
                     aria-label={`Cambiar estado de la cotización ${c.id}`}
                     onChange={(e) => e.target.value && cambiarEstado(c, e.target.value as Estado)}
                   >
                     <option value="">Pasar a…</option>
-                    {TRANSICIONES[c.estado].map((s) => <option key={s} value={s}>{s}</option>)}
+                    {TRANSICIONES[c.estado].map((s) => {
+                      const sinPrecio = s === 'aceptada' && !(Number(c.total) > 0);
+                      return <option key={s} value={s} disabled={sinPrecio}>{sinPrecio ? 'Aceptada (primero agrega precios)' : nombreEstado(s)}</option>;
+                    })}
                   </select>
+                  </>
                 ),
               ],
             }))}
