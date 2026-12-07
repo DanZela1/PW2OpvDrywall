@@ -369,3 +369,23 @@ header {
 .tarjeta .info .estrellas { display: block; margin-top: 4px; }
 
 .pagina-centrada { text-align: center; padding: 30px 20px 10px; h1 { font-family: 'Roboto', sans-serif; } }
+
+// ---- Campos con error: se marcan en rojo (borde, fondo suave y texto del error) ----
+input[aria-invalid='true'],
+textarea[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border: 2px solid @mal !important;
+  background-color: #fff5f5 !important;
+  outline: none;
+}
+input[aria-invalid='true']:focus,
+textarea[aria-invalid='true']:focus,
+select[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px fade(@mal, 25%);
+}
+span.error {
+  color: @mal !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 4px;
+}

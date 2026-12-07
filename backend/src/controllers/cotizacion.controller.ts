@@ -99,6 +99,14 @@ const cambiarEstado = h(async (req, res) => {
       );
     }
 
+    // Una cotización sin precios (total 0 o sin detalle) no se puede aceptar: primero hay que editar sus líneas
+    if (estado === 'aceptada' && !(Number(actual.total) > 0)) {
+      throw new ApiError(
+        409,
+        'No se puede aceptar una cotización sin precios (total L 0.00). Primero agrega o edita sus líneas con "Editar líneas".',
+      );
+    }
+
     await actual.update({ estado }, { transaction: t });
     await CotizacionHistorial.create(
       {

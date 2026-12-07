@@ -98,20 +98,28 @@ export default function Cotizaciones() {
                 <>{c.nombre}<br /><small>{c.correo}</small></>,
                 c.tipoServicio,
                 <Etiqueta valor={c.estado} />,
-                c.total === null ? '—' : c.total.toFixed(2),
+                (c.total ?? 0).toFixed(2),
                 c.proyecto ? c.proyecto.codigo : '—',
                 new Date(c.createdAt).toLocaleDateString(),
                 TRANSICIONES[c.estado].length === 0 ? (
                   <small>Estado final</small>
                 ) : (
+                  <>
+                  {!(Number(c.total) > 0) && (
+                    <><Link to={`/admin/cotizaciones/${c.id}`}><small>Agregar precios</small></Link><br /></>
+                  )}
                   <select
                     value=""
                     aria-label={`Cambiar estado de la cotización ${c.id}`}
                     onChange={(e) => e.target.value && cambiarEstado(c, e.target.value as Estado)}
                   >
                     <option value="">Pasar a…</option>
-                    {TRANSICIONES[c.estado].map((s) => <option key={s} value={s}>{s}</option>)}
+                    {TRANSICIONES[c.estado].map((s) => {
+                      const sinPrecio = s === 'aceptada' && !(Number(c.total) > 0);
+                      return <option key={s} value={s} disabled={sinPrecio}>{sinPrecio ? 'aceptada (primero agrega precios)' : s}</option>;
+                    })}
                   </select>
+                  </>
                 ),
               ],
             }))}

@@ -6,6 +6,7 @@ import { mensajeError } from '../../tipos';
 import Mensajes from '../../componentes/Mensajes';
 import Cargando from '../../componentes/Cargando';
 import ErrorCampo from '../../componentes/ErrorCampo';
+import { prepararFoto } from '../../utils/imagen';
 
 // Pantalla /#/opiniones. Endpoints: GET /testimonios (solo muestra los aprobados) y POST /testimonios (queda pendiente
 // hasta que un administrador lo apruebe en /#/admin/testimonios).
@@ -23,23 +24,22 @@ type Errores = Partial<Record<keyof Datos | 'foto', string>>;
 
 const VACIO: Datos = { nombre: '', rol: '', texto: '', calificacion: '', correo: '' };
 const MAX_TEXTO = 600;
-const MAX_FOTO_MB = 5;
-const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_ORIGINAL_MB = 25; // la foto se reduce sola antes de enviarla
 
 function validar(d: Datos, foto: File | null): Errores {
   const e: Errores = {};
   if (!d.nombre.trim()) e.nombre = 'Escribe tu nombre.';
   if (!d.texto.trim()) e.texto = 'Cuéntanos tu experiencia.';
   if (d.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo.trim())) e.correo = 'El correo no es válido.';
-  if (foto && !TIPOS_FOTO.includes(foto.type)) e.foto = 'La foto debe ser JPG, PNG o WebP.';
-  else if (foto && foto.size > MAX_FOTO_MB * 1024 * 1024) e.foto = `La foto no puede pesar más de ${MAX_FOTO_MB} MB.`;
+  if (foto && !foto.type.startsWith('image/')) e.foto = 'El archivo debe ser una imagen (JPG, PNG, WebP…).';
+  else if (foto && foto.size > MAX_ORIGINAL_MB * 1024 * 1024) e.foto = `La foto original no puede pesar más de ${MAX_ORIGINAL_MB} MB.`;
   return e;
 }
 
 const estrellas = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
 export default function Opiniones() {
-  const { datos: lista, cargando, error } = usarLista<Testimonio>('/testimonios', { limite: 50, ordenarPor: 'createdAt', dir: 'desc' });
+  const { datos: lista, cargando, error } = usarLista<Testimonio>('/testimonios', { limite: 50, ordenarPor: 'createdAt', dir: 'desc', estado: 'aprobado' });
 
   const [datos, setDatos] = useState<Datos>(VACIO);
   const [foto, setFoto] = useState<File | null>(null);
@@ -73,14 +73,14 @@ export default function Opiniones() {
       if (datos.rol.trim()) formulario.append('rol', datos.rol.trim());
       if (datos.calificacion) formulario.append('calificacion', datos.calificacion);
       if (datos.correo.trim()) formulario.append('correo', datos.correo.trim());
-      if (foto) formulario.append('foto', foto);
+      if (foto) formulario.append('foto', await prepararFoto(foto));
       const { data } = await api.post<{ mensaje: string }>('/testimonios', formulario);
       setDatos(VACIO);
       setFoto(null);
       setVersionFoto((v) => v + 1);
       setEstado({ tipo: 'ok', texto: data.mensaje });
     } catch (e) {
-      setEstado({ tipo: 'error', texto: mensajeError(e) });
+      setEstado({ tipo: 'error', texto: e instanceof Error && !('isAxiosError' in e) ? e.message : mensajeError(e) });
     } finally {
       setEnviando(false);
     }
@@ -141,9 +141,9 @@ export default function Opiniones() {
           <input id="op-correo" type="email" maxLength={120} autoComplete="email" value={datos.correo} onChange={cambiar('correo')} aria-invalid={!!errores.correo} aria-describedby="op-correo-error" />
           <ErrorCampo id="op-correo-error" texto={errores.correo} />
 
-          <label htmlFor="op-foto">Tu foto (opcional, JPG, PNG o WebP de hasta {MAX_FOTO_MB} MB)</label>
+          <label htmlFor="op-foto">Tu foto (opcional; se ajusta sola)</label>
           <input
-            key={versionFoto} id="op-foto" type="file" accept="image/jpeg,image/png,image/webp"
+            key={versionFoto} id="op-foto" type="file" accept="image/*"
             onChange={(e) => { setFoto(e.target.files?.[0] ?? null); setErrores((x) => ({ ...x, foto: undefined })); }}
             aria-invalid={!!errores.foto} aria-describedby="op-foto-error"
           />
