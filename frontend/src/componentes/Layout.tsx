@@ -3,12 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import Footer from './Footer';
 import logo from '../../../assets/logo_1.png';
 
-interface Usuario {
-  id: number;
-  nombre: string;
-  correo: string;
-  rol: 'admin' | 'cliente';
-}
+import { usarSesion } from '../hooks/usarSesion';
+import { cerrarSesion as borrarSesion } from '../servicios/sesion';
 
 // Enlaces del menú público (franja superior)
 const ENLACES_PUBLICOS = [
@@ -16,10 +12,10 @@ const ENLACES_PUBLICOS = [
   { a: '/cotizar', texto: 'Cotizar' },
   { a: '/consulta', texto: 'Consultar proyecto' },
   { a: '/servicios', texto: 'Servicios' },
-  { a: '/fotos', texto: 'Fotos' },
-  { a: '/opiniones', texto: 'Opiniones' },
+  { a: '/galeria', texto: 'Galería' },
+  { a: '/testimonios', texto: 'Testimonios' },
   { a: '/faq', texto: 'Preguntas frecuentes' },
-  { a: '/postular', texto: 'Postular' },
+  { a: '/postular', texto: 'Trabaja con nosotros' },
   { a: '/contacto', texto: 'Contacto' },
 ];
 
@@ -44,32 +40,18 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [usuario, setUsuario] = useState<Usuario | null>(null);
+  const usuario = usarSesion(); // se actualiza solo al iniciar o cerrar sesión
   // En pantallas pequeñas el menú empieza cerrado y se abre con el botón "Menú"
   const [abierto, setAbierto] = useState(false);
 
-  // Lee la sesión guardada cada vez que cambia la ruta (así el menú se actualiza al iniciar o cerrar sesión)
+  // Al cambiar de pantalla se cierra el menú móvil y se vuelve arriba
   useEffect(() => {
-    const token = sessionStorage.getItem('token');
-    const datos = sessionStorage.getItem('usuario');
-
-    if (token && datos) {
-      try {
-        setUsuario(JSON.parse(datos) as Usuario);
-      } catch {
-        setUsuario(null);
-      }
-    } else {
-      setUsuario(null);
-    }
     setAbierto(false);
     window.scrollTo({ top: 0 });
   }, [location]);
 
   const cerrarSesion = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('usuario');
-    setUsuario(null);
+    borrarSesion();
     navigate('/login', { replace: true });
   };
 
@@ -112,7 +94,6 @@ export default function Layout() {
                   <>
                     <li><NavLink to="/login">Iniciar sesión</NavLink></li>
                     <li><NavLink to="/registro">Crear cuenta</NavLink></li>
-                    <li><NavLink to="/olvide-password">Olvidé mi contraseña</NavLink></li>
                   </>
                 ) : (
                   usuario.rol === 'cliente' && (

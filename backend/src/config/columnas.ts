@@ -1,6 +1,7 @@
 import { DataTypes, DataType } from 'sequelize';
 import { sequelize } from './database';
 import { ESTADOS as ESTADOS_COTIZACION } from '../models/Cotizacion';
+import { ESTADOS as ESTADOS_PROYECTO } from '../models/Proyecto';
 
 // sequelize.sync() crea tablas nuevas pero NO modifica las que ya existen.
 // Esto pone al día las bases de datos creadas antes de cada cambio, así nadie tiene que
@@ -45,5 +46,16 @@ export async function asegurarColumnas(): Promise<void> {
       `ALTER TABLE cotizaciones MODIFY COLUMN estado ENUM(${lista}) NOT NULL DEFAULT 'pendiente'`,
     );
     console.log('Columna actualizada: cotizaciones.estado (nuevos estados)');
+  }
+
+  // Los proyectos ganaron la etapa "Cotización aceptada": se amplía el ENUM de la columna
+  const proyectos = await qi.describeTable('proyectos');
+  const tipoProyecto = String(proyectos.estado?.type ?? '');
+  if (ESTADOS_PROYECTO.some((e) => !tipoProyecto.includes(`'${e}'`))) {
+    const lista = ESTADOS_PROYECTO.map((e) => `'${e}'`).join(', ');
+    await sequelize.query(
+      `ALTER TABLE proyectos MODIFY COLUMN estado ENUM(${lista}) NOT NULL DEFAULT 'Cotización enviada'`,
+    );
+    console.log('Columna actualizada: proyectos.estado (nuevos estados)');
   }
 }

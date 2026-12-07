@@ -389,3 +389,116 @@ span.error {
   font-weight: 600;
   margin-top: 4px;
 }
+
+// -------- Pie de página siempre abajo, aunque la pantalla tenga poco contenido --------
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    > main { flex: 1 0 auto; }
+}
+
+// -------- Título y subtítulo de páginas públicas (galería, servicios...) --------
+.titulo-pagina {
+    text-align: center;
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+.subtitulo-pagina {
+    text-align: center;
+    color: @texto-claro;
+    margin-bottom: 24px;
+}
+
+// -------- Galería: filtros por categoría y pie de cada foto --------
+.filtros-galeria {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+
+    button {
+        background: @blanco;
+        color: @texto;
+        border: 1px solid @borde;
+        border-radius: @radio-btn;
+        padding: 6px 16px;
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: @transicion;
+
+        &:hover { border-color: @acento; }
+        &.activo { background: @acento; color: @blanco; border-color: @acento; }
+    }
+}
+.gallery .pic {
+    background: @blanco;
+
+    figcaption {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 12px 12px;
+        font-size: 0.9rem;
+
+        small { color: @texto-claro; }
+    }
+}
+@media (max-width: 600px) {
+    .gallery { padding: 2rem 1rem; }
+}
+
+// -------- Servicios: enlace "Solicitar cotización" al pie de cada tarjeta --------
+.carta .card-bottom a {
+    display: inline-block;
+    font-weight: 600;
+    color: @acento;
+    &:hover { text-decoration: underline; }
+}
+
+// -------- Cambio de estado de una cotización (pantalla de detalle) --------
+.cambiar-estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 6px 0 18px;
+    padding: 14px;
+    background: @fondo-suave;
+    border-radius: 12px;
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; flex: 1 1 220px; }
+    textarea { resize: vertical; }
+}
+
+// -------- Menú de administración: 13 enlaces, más juntos para que quepan en una línea en pantallas de laptop --------
+header .subnav nav[aria-label="Administración"] {
+    ul { gap: 6px 18px; }
+    a { font-size: 0.9rem; }
+}
+
+// Formularios del panel de administración (crear / editar)
+.formulario-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+// Campo de formulario: etiqueta arriba y control debajo
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &--ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+button[aria-busy='true'] {
+  cursor: progress;
+}

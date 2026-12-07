@@ -80,6 +80,21 @@
     }
   }
 
+  &__recordar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: @cuenta-texto;
+    cursor: pointer;
+
+    input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+  }
+
   &__recuperar {
     display: block;
     font-size: 0.85rem;
@@ -114,6 +129,13 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+  }
+
+  &__ayuda {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: #666;
   }
 
   &__error {
@@ -517,4 +539,13 @@
       max-width: 320px;
     }
   }
+}
+
+// Avisos dentro de cada tarjeta de "Mis cotizaciones" (montos pendientes, enlace al proyecto)
+.cuenta-cotizaciones__nota {
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  background: #f4f6f8;
+  border-radius: 8px;
 }

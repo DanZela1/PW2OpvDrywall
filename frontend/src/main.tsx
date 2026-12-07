@@ -22,3 +22,38 @@ document.addEventListener('submit', (ev) => {
     }
   }, 60);
 });
+
+// Mensajes de validación del navegador en español (por defecto salen en el idioma del navegador,
+// por ejemplo "Please fill out this field"). Se aplica a todos los formularios de la app.
+type CampoValidable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+const esCampo = (el: EventTarget | null): el is CampoValidable =>
+  el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+
+function mensajeValidacion(campo: CampoValidable): string {
+  const v = campo.validity;
+  if (v.valueMissing) return campo instanceof HTMLSelectElement ? 'Selecciona una opción.' : 'Completa este campo.';
+  if (v.typeMismatch && campo.type === 'email') return 'Escribe un correo válido, por ejemplo nombre@correo.com.';
+  if (v.typeMismatch && campo.type === 'url') return 'Escribe una dirección web válida.';
+  if (v.tooShort && !(campo instanceof HTMLSelectElement))
+    return `Debe tener al menos ${campo.minLength} caracteres (ahora tiene ${campo.value.length}).`;
+  if (v.tooLong && !(campo instanceof HTMLSelectElement)) return `No puede superar ${campo.maxLength} caracteres.`;
+  if (v.rangeUnderflow && campo instanceof HTMLInputElement) return `El valor mínimo es ${campo.min}.`;
+  if (v.rangeOverflow && campo instanceof HTMLInputElement) return `El valor máximo es ${campo.max}.`;
+  if (v.stepMismatch || v.badInput) return 'Escribe un número válido.';
+  if (v.patternMismatch) return campo.title || 'El formato no es válido.';
+  return '';
+}
+
+document.addEventListener(
+  'invalid',
+  (ev) => {
+    if (esCampo(ev.target)) ev.target.setCustomValidity(mensajeValidacion(ev.target));
+  },
+  true,
+);
+// Al corregir el campo se borra el mensaje para que el navegador lo vuelva a evaluar
+const limpiarValidacion = (ev: Event) => {
+  if (esCampo(ev.target)) ev.target.setCustomValidity('');
+};
+document.addEventListener('input', limpiarValidacion, true);
+document.addEventListener('change', limpiarValidacion, true);

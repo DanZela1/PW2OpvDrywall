@@ -131,3 +131,10 @@
     .contenedor { max-width: 1100px; }
     .tarjeta    { padding: 20px; img { .circle(100px); } }
 }
+
+// Galería en celulares: una foto por fila. La regla de max-width: 992px pone dos columnas,
+// pero cada foto mide 300px y en pantallas angostas se salían por la derecha.
+@media (max-width: 719px) {
+    .grids .rows .cols { flex-basis: 100%; }
+    .pic { width: auto; max-width: 300px; margin: 12px auto; }
+}

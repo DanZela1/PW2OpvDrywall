@@ -4,7 +4,7 @@ import { ESTADOS } from '../models/Testimonio';
 const calificacion = body('calificacion')
   .optional({ values: 'falsy' })
   .isInt({ min: 1, max: 5 })
-  .withMessage('calificacion debe ser un entero entre 1 y 5')
+  .withMessage('La calificación debe ser de 1 a 5 estrellas')
   .toInt();
 
 export const id = idRegla;
