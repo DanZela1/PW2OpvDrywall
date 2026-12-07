@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
 import TarjetaDato from '../../componentes/TarjetaDato';
 import Mensajes from '../../componentes/Mensajes';
+import { fechaHora, nombreEstado, nombreMes } from '../../utils/formato';
 
 interface Resumen {
   generadoEn: string;
@@ -25,7 +26,7 @@ function Desglose({ datos }: { datos: Record<string, number> }) {
   return (
     <ul style={{ listStyle: 'none' }}>
       {filas.map(([clave, valor]) => (
-        <li key={clave}>{clave}: <strong>{valor}</strong></li>
+        <li key={clave}>{nombreEstado(clave)}: <strong>{valor}</strong></li>
       ))}
     </ul>
   );
@@ -89,7 +90,7 @@ export default function Panel() {
               {porMes && (
                 <ul style={{ listStyle: 'none' }}>
                   {porMes.datos.map((d) => (
-                    <li key={d.mes}>{d.mes}: <strong>{d.total}</strong></li>
+                    <li key={d.mes}>{nombreMes(d.mes)}: <strong>{d.total}</strong></li>
                   ))}
                 </ul>
               )}
@@ -106,7 +107,7 @@ export default function Panel() {
               )}
             </TarjetaDato>
           </div>
-          <p style={{ marginTop: 20, fontSize: '0.85rem' }}>Datos generados: {new Date(resumen.generadoEn).toLocaleString()}</p>
+          <p style={{ marginTop: 20, fontSize: '0.85rem' }}>Datos generados: {fechaHora(resumen.generadoEn)}</p>
         </>
       )}
     </PaginaAdmin>

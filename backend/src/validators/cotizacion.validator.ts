@@ -23,20 +23,20 @@ export const actualizar = [
 export const estado = [
   ...idRegla,
   enumerado('estado', ESTADOS),
-  body('comentario').optional().isString().withMessage('comentario debe ser texto').bail().trim().isLength({ max: 500 }).withMessage('comentario no puede superar 500 caracteres'),
+  body('comentario').optional().isString().withMessage('El comentario debe ser texto').bail().trim().isLength({ max: 500 }).withMessage('El comentario no puede superar 500 caracteres'),
 ];
 
 // Ítems del detalle: servicio y material apuntan al catálogo; manual lleva descripción y precio propios
 const items = [
-  body('items').isArray({ min: 1, max: 50 }).withMessage('items debe ser una lista de 1 a 50 ítems'),
-  body('items.*.tipo').isIn(TIPOS_ITEM).withMessage(`items.*.tipo debe ser uno de: ${TIPOS_ITEM.join(', ')}`),
+  body('items').isArray({ min: 1, max: 50 }).withMessage('La cotización debe tener entre 1 y 50 líneas'),
+  body('items.*.tipo').isIn(TIPOS_ITEM).withMessage(`El tipo de cada línea debe ser uno de: ${TIPOS_ITEM.join(', ')}`),
   // servicioId / materialId obligatorios según el tipo: eso lo comprueba construirDetalle() contra la base
-  body('items.*.servicioId').optional().isInt({ min: 1 }).withMessage('items.*.servicioId debe ser un entero positivo').toInt(),
-  body('items.*.materialId').optional().isInt({ min: 1 }).withMessage('items.*.materialId debe ser un entero positivo').toInt(),
-  body('items.*.descripcion').optional().isString().withMessage('items.*.descripcion debe ser texto').bail().trim()
-    .isLength({ max: 200 }).withMessage('items.*.descripcion no puede superar 200 caracteres'),
-  body('items.*.cantidad').isFloat({ min: 0.01, max: 1000000 }).withMessage('items.*.cantidad debe ser mayor que 0').toFloat(),
-  body('items.*.precioUnitario').optional().isFloat({ min: 0, max: 100000000 }).withMessage('items.*.precioUnitario debe ser 0 o más').toFloat(),
+  body('items.*.servicioId').optional().isInt({ min: 1 }).withMessage('Elige un servicio válido en cada línea de servicio').toInt(),
+  body('items.*.materialId').optional().isInt({ min: 1 }).withMessage('Elige un material válido en cada línea de material').toInt(),
+  body('items.*.descripcion').optional().isString().withMessage('La descripción de cada línea debe ser texto').bail().trim()
+    .isLength({ max: 200 }).withMessage('La descripción de cada línea no puede superar 200 caracteres'),
+  body('items.*.cantidad').isFloat({ min: 0.01, max: 1000000 }).withMessage('La cantidad de cada línea debe ser mayor que 0').toFloat(),
+  body('items.*.precioUnitario').optional().isFloat({ min: 0, max: 100000000 }).withMessage('El precio unitario de cada línea debe ser 0 o más').toFloat(),
 ];
 
 // POST /con-detalle: el admin arma una cotización completa (cliente + datos + ítems)

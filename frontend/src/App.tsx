@@ -3,6 +3,7 @@ import Layout from './componentes/Layout';
 import RutaProtegida from './componentes/RutaProtegida';
 import PublicasInicio from './paginas/publicas/Inicio';
 import PublicasTerminos from './paginas/publicas/Terminos';
+import PublicasPrivacidad from './paginas/publicas/Privacidad';
 import PublicasNoEncontrada from './paginas/publicas/NoEncontrada';
 import PublicasCotizar from './paginas/publicas/Cotizar';
 import PublicasConsultaProyecto from './paginas/publicas/ConsultaProyecto';
@@ -38,11 +39,15 @@ import AdminUsuarios from './paginas/admin/Usuarios';
 // Las rutas /#/restablecer y /#/consulta son las que usarán los enlaces de los correos.
 export default function App() {
   return (
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<PublicasInicio />} />
           <Route path="terminos" element={<PublicasTerminos />} />
+          <Route path="privacidad" element={<PublicasPrivacidad />} />
+          {/* Nombres alternativos, iguales a los del menú */}
+          <Route path="galeria" element={<PublicasFotos />} />
+          <Route path="testimonios" element={<PublicasOpiniones />} />
           <Route path="cotizar" element={<PublicasCotizar />} />
           <Route path="consulta" element={<PublicasConsultaProyecto />} />
           <Route path="servicios" element={<PublicasServicios />} />
@@ -60,21 +65,21 @@ export default function App() {
             <Route path="cuenta/cotizaciones" element={<CuentaMisCotizaciones />} />
           </Route>
           <Route element={<RutaProtegida rol="admin" />}>
-          <Route path="admin" element={<AdminPanel />} />
-          <Route path="admin/cotizaciones" element={<AdminCotizaciones />} />
-          <Route path="admin/cotizaciones/nueva" element={<AdminCotizacionNueva />} />
-          <Route path="admin/cotizaciones/:id" element={<AdminCotizacionDetalle />} />
-          <Route path="admin/clientes" element={<AdminClientes />} />
-          <Route path="admin/materiales" element={<AdminMateriales />} />
-          <Route path="admin/servicios" element={<AdminServicios />} />
-          <Route path="admin/proyectos" element={<AdminProyectos />} />
-          <Route path="admin/galeria" element={<AdminGaleria />} />
-          <Route path="admin/categorias" element={<AdminCategorias />} />
-          <Route path="admin/testimonios" element={<AdminTestimonios />} />
-          <Route path="admin/preguntas" element={<AdminPreguntas />} />
-          <Route path="admin/postulaciones" element={<AdminPostulaciones />} />
-          <Route path="admin/contactos" element={<AdminContactos />} />
-          <Route path="admin/usuarios" element={<AdminUsuarios />} />
+            <Route path="admin" element={<AdminPanel />} />
+            <Route path="admin/cotizaciones" element={<AdminCotizaciones />} />
+            <Route path="admin/cotizaciones/nueva" element={<AdminCotizacionNueva />} />
+            <Route path="admin/cotizaciones/:id" element={<AdminCotizacionDetalle />} />
+            <Route path="admin/clientes" element={<AdminClientes />} />
+            <Route path="admin/materiales" element={<AdminMateriales />} />
+            <Route path="admin/servicios" element={<AdminServicios />} />
+            <Route path="admin/proyectos" element={<AdminProyectos />} />
+            <Route path="admin/galeria" element={<AdminGaleria />} />
+            <Route path="admin/categorias" element={<AdminCategorias />} />
+            <Route path="admin/testimonios" element={<AdminTestimonios />} />
+            <Route path="admin/preguntas" element={<AdminPreguntas />} />
+            <Route path="admin/postulaciones" element={<AdminPostulaciones />} />
+            <Route path="admin/contactos" element={<AdminContactos />} />
+            <Route path="admin/usuarios" element={<AdminUsuarios />} />
           </Route>
           <Route path="*" element={<PublicasNoEncontrada />} />
         </Route>

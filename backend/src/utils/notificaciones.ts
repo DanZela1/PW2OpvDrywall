@@ -6,10 +6,12 @@ import { construirCorreo } from './plantillas';
 
 const destinoAdmin = (): string | undefined => process.env.CORREO_ADMIN || process.env.SMTP_USER;
 
-// Dirección del sitio web, para los enlaces de los correos (ej. recuperar contraseña)
+// Dirección del sitio web público (sitio estático): botón "Ir al sitio" de los correos
 const urlSitio = (): string => (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
 
-// Dirección de la app React (donde está la pantalla "Consultar proyecto"). APP_URL en .env; por defecto el puerto de desarrollo.
+// Dirección de la app React (pantallas de cuenta, recuperar contraseña y "Consultar proyecto"). APP_URL en .env;
+// por defecto el puerto de desarrollo. En GitHub Pages es la dirección del sitio + /app
+
 const urlApp = (): string => (process.env.APP_URL || 'http://localhost:5174').replace(/\/+$/, '');
 
 // ---------------------------------------------------------------------------
@@ -22,7 +24,8 @@ export function notificarBienvenida(u: { nombre: string; correo: string }): void
     parrafos: [
       'Tu cuenta se creó correctamente. Desde ahora puedes solicitar cotizaciones y dar seguimiento a tus proyectos.',
     ],
-    boton: { texto: 'Ir al sitio', url: urlSitio() },
+    boton: { texto: 'Iniciar sesión', url: `${urlApp()}/#/login` },
+    nota: `También puedes visitar nuestro sitio: ${urlSitio()}`,
   });
   enviarEnSegundoPlano({ para: u.correo, asunto: 'Bienvenido a OPV Drywall', texto, html });
 }
@@ -30,7 +33,8 @@ export function notificarBienvenida(u: { nombre: string; correo: string }): void
 export const MINUTOS_ENLACE_RECUPERACION = 30;
 
 export function notificarRecuperacionPassword(u: { nombre: string; correo: string }, token: string): void {
-const enlace = `${urlSitio()}/#/restablecer?token=${encodeURIComponent(token)}`;
+  // La pantalla para crear la nueva contraseña está en la app React (APP_URL), no en el sitio estático
+  const enlace = `${urlApp()}/#/restablecer?token=${encodeURIComponent(token)}`;
   const { html, texto } = construirCorreo({
     titulo: 'Recupera tu contraseña',
     saludo: `Hola ${u.nombre},`,
@@ -179,6 +183,7 @@ const enlaceConsulta = (p: { codigo: string; clienteCorreo: string }): string =>
 
 const TEXTO_ESTADO_PROYECTO: Record<string, string> = {
   'Cotización enviada': 'está registrado y pronto nos pondremos en contacto para coordinar el inicio',
+  'Cotización aceptada': 'tiene su cotización aceptada; pronto coordinaremos contigo la fecha de inicio',
   'En ejecución': 'ya está en ejecución: nuestro equipo comenzó los trabajos',
   Finalizado: 'fue finalizado. ¡Gracias por confiar en OPV Drywall!',
 };

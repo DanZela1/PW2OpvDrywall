@@ -4,14 +4,14 @@ import tiktok from '../../../assets/tiktok.png';
 import gmail from '../../../assets/gmail.png';
 
 // Equivale a partials/footer.hbs. Usa las clases footer-links y social de styles/_footer.less.
-// /terminos muestra los términos y condiciones (pantalla Terminos).
+// /terminos muestra los términos y condiciones y /privacidad la política de privacidad.
 export default function Footer() {
   return (
     <footer>
       <div className="container">
         <div className="footer-links">
           <Link to="/terminos">Términos y condiciones</Link>
-          <Link to="/terminos">Política de privacidad</Link>
+          <Link to="/privacidad">Política de privacidad</Link>
           <a href="mailto:opvdrywall@gmail.com">Contacto</a>
         </div>
 
@@ -28,7 +28,7 @@ export default function Footer() {
         </div>
 
         <p style={{ marginTop: 40, fontSize: '0.95rem', opacity: 0.9 }}>
-          © 2021 - 2025 OPV Drywall | Fundada el 8 de marzo de 2021<br />
+          © 2021 - {new Date().getFullYear()} OPV Drywall | Fundada el 8 de marzo de 2021<br />
           Todos los derechos reservados
         </p>
       </div>

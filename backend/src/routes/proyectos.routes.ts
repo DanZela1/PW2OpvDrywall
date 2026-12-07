@@ -34,7 +34,7 @@ const router = Router();
  *           example: carlos@mail.com
  *         estado:
  *           type: string
- *           enum: [Cotización enviada, En ejecución, Finalizado]
+ *           enum: [Cotización enviada, Cotización aceptada, En ejecución, Finalizado]
  *           example: En ejecución
  *         notas:
  *           type: string
@@ -116,7 +116,7 @@ const router = Router();
  *                   example: OPV-2026-0001
  *                 estado:
  *                   type: string
- *                   enum: [Cotización enviada, En ejecución, Finalizado]
+ *                   enum: [Cotización enviada, Cotización aceptada, En ejecución, Finalizado]
  *                   example: En ejecución
  *                 ultimaActualizacion:
  *                   type: string
@@ -181,7 +181,7 @@ router.post('/consulta', limitePublico, v.consulta, validar, c.consultar); // p�
  *         name: estado
  *         schema:
  *           type: string
- *           enum: [Cotización enviada, En ejecución, Finalizado]
+ *           enum: [Cotización enviada, Cotización aceptada, En ejecución, Finalizado]
  *         description: Filtrar por estado
  *     responses:
  *       200:
@@ -302,7 +302,7 @@ router.get('/:id/historial', auth, soloAdmin, v.id, validar, c.historial);
  *                 example: carlos@mail.com
  *               estado:
  *                 type: string
- *                 enum: [Cotización enviada, En ejecución, Finalizado]
+ *                 enum: [Cotización enviada, Cotización aceptada, En ejecución, Finalizado]
  *                 example: Cotización enviada
  *               notas:
  *                 type: string
@@ -359,7 +359,7 @@ router.post('/', auth, soloAdmin, v.crear, validar, c.crear);
  *                 example: carlos@mail.com
  *               estado:
  *                 type: string
- *                 enum: [Cotización enviada, En ejecución, Finalizado]
+ *                 enum: [Cotización enviada, Cotización aceptada, En ejecución, Finalizado]
  *                 example: En ejecución
  *               notas:
  *                 type: string
