@@ -116,6 +116,9 @@ export default function CotizacionDetalle() {
               </div>
               <div className="barra">
                 <button type="button" onClick={empezarEdicion} disabled={aceptada}>Editar líneas</button>
+                {!aceptada && !(Number(cotizacion.total) > 0) && (
+                  <small>Esta cotización aún no tiene precios: agrégalos con «Editar líneas» antes de aceptarla.</small>
+                )}
                 {aceptada && <small>Una cotización aceptada ya no se puede editar: ya generó su proyecto.</small>}
               </div>
             </>

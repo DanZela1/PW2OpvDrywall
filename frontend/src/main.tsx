@@ -9,3 +9,16 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <App />
   </StrictMode>,
 );
+
+// Tras enviar un formulario con errores, lleva la vista al primer campo marcado en rojo
+document.addEventListener('submit', (ev) => {
+  const formulario = ev.target;
+  if (!(formulario instanceof HTMLFormElement)) return;
+  window.setTimeout(() => {
+    const campo = formulario.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (campo) {
+      campo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      campo.focus({ preventScroll: true });
+    }
+  }, 60);
+});
