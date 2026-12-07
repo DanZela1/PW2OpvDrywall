@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import type { RespuestaLista } from '../../tipos';
 
 // Pantalla /#/admin/clientes. Endpoints: CRUD /clientes (GET, POST, PUT /:id, DELETE /:id).
 interface Cliente {
@@ -15,12 +17,10 @@ interface Cliente {
   direccion: string | null;
   notas: string | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { nombre: string; correo: string; telefono: string; direccion: string; notas: string }
 
 const VACIO: Formulario = { nombre: '', correo: '', telefono: '', direccion: '', notas: '' };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Clientes() {
   const [lista, setLista] = useState<RespuestaLista<Cliente> | null>(null);
@@ -31,6 +31,7 @@ export default function Clientes() {
   const [editando, setEditando] = useState<number | null>(null); // id del cliente en edición (null = crear)
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
 
   const cargar = useCallback(() => {
     api
@@ -48,6 +49,7 @@ export default function Clientes() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     // direccion y notas son opcionales: si están vacías no se envían
@@ -70,6 +72,8 @@ export default function Clientes() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar el cliente.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -94,15 +98,15 @@ export default function Clientes() {
 
   return (
     <PaginaAdmin titulo="Clientes">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nuevo cliente' : `Editando cliente #${editando}`}</h3>
-        <label style={campo}>Nombre *<input required maxLength={100} value={form.nombre} onChange={cambiar('nombre')} /></label>
-        <label style={campo}>Correo *<input required type="email" maxLength={120} value={form.correo} onChange={cambiar('correo')} /></label>
-        <label style={campo}>Teléfono * (8 a 10 dígitos)<input required pattern="\d{8,10}" value={form.telefono} onChange={cambiar('telefono')} /></label>
-        <label style={campo}>Dirección<input maxLength={150} value={form.direccion} onChange={cambiar('direccion')} /></label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>Notas<textarea maxLength={1000} rows={2} value={form.notas} onChange={cambiar('notas')} /></label>
+        <label className="campo">Nombre *<input required maxLength={100} value={form.nombre} onChange={cambiar('nombre')} /></label>
+        <label className="campo">Correo *<input required type="email" maxLength={120} value={form.correo} onChange={cambiar('correo')} /></label>
+        <label className="campo">Teléfono * (8 a 10 dígitos)<input required pattern="\d{8,10}" value={form.telefono} onChange={cambiar('telefono')} /></label>
+        <label className="campo">Dirección<input maxLength={150} value={form.direccion} onChange={cambiar('direccion')} /></label>
+        <label className="campo campo--ancho">Notas<textarea maxLength={1000} rows={2} value={form.notas} onChange={cambiar('notas')} /></label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear cliente' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear cliente' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>

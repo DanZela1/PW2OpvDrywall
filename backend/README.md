@@ -15,7 +15,7 @@ cd backend
 npm install
 copy .env.example .env        # Mac/Linux: cp .env.example .env
 # editar .env: poner DB_USER y DB_PASSWORD de tu MySQL
-npm run seed                  # crea tablas, el usuario admin, servicios, categorías, preguntas y testimonios
+npm run seed                  # crea tablas, el admin, servicios, categorías, fotos de galería, preguntas, testimonios y materiales
 npm run dev                   # http://localhost:3000  (nodemon + ts-node + morgan)
 ```
 
@@ -24,7 +24,7 @@ Scripts: `dev` (desarrollo con recarga), `build` (compila TypeScript a `dist/`),
 
 Comprobar: http://localhost:3000/api/salud -> `{"ok":true,...}`
 
-Administrador de prueba (cambiar antes de publicar): `admin@opvdrywall.com` / `Admin123!`
+Administrador inicial: `admin@opvdrywall.com`, con la contraseña que pongas en `ADMIN_PASSWORD` de `backend/.env` (mínimo 12 caracteres; `npm run seed` se detiene si falta o es más corta). El valor de `.env.example` es público: cámbialo, sobre todo en producción.
 
 Las credenciales se leen **solo** de `.env` (que está en `.gitignore`); en el repositorio solo se sube `.env.example`.
 
@@ -186,7 +186,7 @@ Content-Type: application/json
 - **El token solo lleva `id` y `rol`** (nada de correo, nombre ni hash). Dura `JWT_EXPIRES_IN` (por defecto `8h`).
 - **Respuestas claras:** `401` sin token / token inválido / `"Tu sesión expiró"`, y `403` cuando el usuario está autenticado pero no tiene el rol. Rutas públicas con sesión opcional usan `authOpcional`.
 - **Contraseñas:** guardadas con `bcrypt` (nunca se devuelven). El login responde igual si falla el correo o la clave.
-- **Recuperar contraseña:** `POST /auth/olvide-password` siempre responde lo mismo (no revela qué correos existen) y manda un enlace por correo; el enlace **vence en 30 minutos y sirve una sola vez** (el token se firma con el hash actual de la contraseña). La página que lo recibe debe existir en `FRONTEND_URL/html/restablecer.html?token=...` y llamar a `POST /auth/restablecer-password`.
+- **Recuperar contraseña:** `POST /auth/olvide-password` siempre responde lo mismo (no revela qué correos existen) y manda un enlace por correo; el enlace **vence en 30 minutos y sirve una sola vez** (el token se firma con el hash actual de la contraseña). El enlace abre la pantalla de la app React `APP_URL/#/restablecer?token=...`, que llama a `POST /auth/restablecer-password`.
 - **Límite de intentos por IP:** login/registro/recuperación (20 cada 15 min) y formularios públicos (30 cada 15 min); al pasarse responde `429`. Se ajusta con `RATE_LIMIT_AUTH_MAX` y `RATE_LIMIT_PUBLIC_MAX`.
 - **CORS:** solo los sitios de `CORS_ORIGINS` (`.env`) pueden llamar a la API desde el navegador. Para GitHub Pages el valor es `https://danzela1.github.io` (sin barra al final).
 
@@ -206,6 +206,9 @@ rechazada -> pendiente (reabrir)        aceptada es final
 - El estado **ya no se cambia con `PUT`**: solo con el `PATCH`, para que nunca se salte el historial.
 - `GET /api/cotizaciones/:id/historial` devuelve la línea de tiempo (de qué estado a cuál, quién y cuándo).
 - Al cambiar el estado, el cliente recibe un correo. Las bases de datos creadas antes se actualizan solas al iniciar (se amplía el `ENUM`), no hace falta `ALTER TABLE`.
+- Al pasar a `aceptada` se crea el proyecto en la etapa **`Cotización aceptada`**. Etapas de un proyecto, en orden:
+  `Cotización enviada` → `Cotización aceptada` → `En ejecución` → `Finalizado` (un proyecto creado a mano empieza en `Cotización enviada`,
+  o en `Cotización aceptada` si su cotización ya fue aceptada). Cada cotización tiene como máximo un proyecto: si ya lo tiene, `POST /api/proyectos` responde `409` con el código existente.
 
 ## Listados: búsqueda, fechas y orden
 
@@ -232,7 +235,7 @@ Todos los listados (`cotizaciones`, `contacto`, `postulaciones`, `proyectos`, `u
 - **Testimonios:** cualquiera puede enviar uno (`POST`, con foto opcional en el campo `foto`), pero nace `pendiente` y **no se publica** hasta que un admin lo aprueba con `PATCH /:id/estado`. Los visitantes solo ven los aprobados y sin datos privados (correo, estado).
 - **Preguntas frecuentes** y **categorías de galería:** los visitantes solo ven las activas y el admin las gestiona. Las preguntas se ordenan por el campo `orden`.
 - **Fotos de galería:** cada foto pertenece a una categoría (`categoriaId`) y su archivo se envía en el campo `imagen` (`multipart/form-data`), obligatorio al crear. Los visitantes solo ven las activas. Al eliminar una foto se borra su archivo; al eliminar una categoría, sus fotos quedan sin categoría.
-- `npm run seed` carga los 6 servicios, 6 categorías (una por servicio), 6 preguntas y los 4 testimonios del sitio. Los textos de las preguntas están redactados con las ideas del sitio: ajústalos desde Swagger para que coincidan palabra por palabra.
+- `npm run seed` carga los 6 servicios (con su imagen), 6 categorías (una por servicio), 13 fotos de galería, 6 preguntas, los 4 testimonios del sitio y 8 materiales. Las imágenes de servicios y galería se copian de la carpeta `assets/` de la raíz a `uploads/imagenes` (si `assets/` no existe, se omiten sin error). Los textos de las preguntas están redactados con las ideas del sitio: ajústalos desde Swagger para que coincidan palabra por palabra.
 
 ## Subida de archivos
 
@@ -291,7 +294,7 @@ await fetch(`${API_URL}/api/postulaciones`, { method: 'POST', body: datos });
 - `429`: demasiadas peticiones desde tu IP; espera 15 minutos o sube `RATE_LIMIT_AUTH_MAX` mientras pruebas.
 
 ## Nota de estructura
-Además de `config/ models/ validators/ middlewares/ controllers/ routes/ utils/`, existe `src/seeds/` (`01-admin` a `05-testimonios`, ejecutados en orden por `npm run seed`). Modelos y rutas (`*.routes.ts`) se cargan automáticamente, no hay que registrarlos a mano.
+Además de `config/ models/ validators/ middlewares/ controllers/ routes/ utils/`, existe `src/seeds/` (`01-admin` a `07-fotos-galeria`, ejecutados en orden por `npm run seed`). Modelos y rutas (`*.routes.ts`) se cargan automáticamente, no hay que registrarlos a mano.
 
 ## Clientes, materiales y cotización con detalle
 

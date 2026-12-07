@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import type { RespuestaLista } from '../../tipos';
 
 // Pantalla /#/admin/materiales. Endpoints: CRUD /materiales (GET, POST, PUT /:id, DELETE /:id), todos solo admin.
 interface Material {
@@ -14,12 +16,10 @@ interface Material {
   precioUnitario: number;
   activo: boolean;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
 interface Formulario { nombre: string; unidad: string; precioUnitario: string; activo: boolean }
 
 const VACIO: Formulario = { nombre: '', unidad: '', precioUnitario: '', activo: true };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Materiales() {
   const [lista, setLista] = useState<RespuestaLista<Material> | null>(null);
@@ -30,6 +30,7 @@ export default function Materiales() {
   const [editando, setEditando] = useState<number | null>(null); // id del material en edición (null = crear)
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
 
   const cargar = useCallback(() => {
     api
@@ -44,6 +45,7 @@ export default function Materiales() {
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     const datos = { nombre: form.nombre, unidad: form.unidad, precioUnitario: Number(form.precioUnitario), activo: form.activo };
@@ -59,6 +61,8 @@ export default function Materiales() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar el material.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
@@ -84,16 +88,16 @@ export default function Materiales() {
 
   return (
     <PaginaAdmin titulo="Materiales">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nuevo material' : `Editando material #${editando}`}</h3>
-        <label style={campo}>Nombre *<input required maxLength={100} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></label>
-        <label style={campo}>Unidad * (plancha, saco, metro…)<input required maxLength={30} value={form.unidad} onChange={(e) => setForm({ ...form, unidad: e.target.value })} /></label>
-        <label style={campo}>Precio unitario (L) *<input required type="number" min={0} max={1000000} step="0.01" value={form.precioUnitario} onChange={(e) => setForm({ ...form, precioUnitario: e.target.value })} /></label>
+        <label className="campo">Nombre *<input required maxLength={100} value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} /></label>
+        <label className="campo">Unidad * (plancha, saco, metro…)<input required maxLength={30} value={form.unidad} onChange={(e) => setForm({ ...form, unidad: e.target.value })} /></label>
+        <label className="campo">Precio unitario (L) *<input required type="number" min={0} max={1000000} step="0.01" value={form.precioUnitario} onChange={(e) => setForm({ ...form, precioUnitario: e.target.value })} /></label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <input type="checkbox" checked={form.activo} onChange={(e) => setForm({ ...form, activo: e.target.checked })} /> Activo
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear material' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear material' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>

@@ -23,6 +23,30 @@ const errorDeMulter = (err: { code: string; field?: string }): { status: number;
   }
 };
 
+// Nombres legibles de las columnas para los mensajes de la base de datos (Sequelize los da en inglés y en snake_case)
+const NOMBRES_CAMPO: Record<string, string> = {
+  correo: 'correo',
+  nombre: 'nombre',
+  codigo: 'código',
+  pregunta: 'pregunta',
+  cotizacion_id: 'cotización',
+  cotizacionId: 'cotización',
+  cliente_correo: 'correo del cliente',
+  clienteCorreo: 'correo del cliente',
+};
+const nombreCampo = (campo: string): string => NOMBRES_CAMPO[campo] ?? campo.replace(/_/g, ' ');
+
+type ErrorSequelize = { path: string; validatorKey?: string; type?: string };
+
+// Mensaje en español para cada error de validación de Sequelize (en vez de "Validation isEmail on correo failed")
+const mensajeValidacion = (e: ErrorSequelize): string => {
+  const campo = nombreCampo(e.path);
+  if (e.validatorKey === 'is_null' || e.type === 'notNull Violation') return `El campo ${campo} es obligatorio`;
+  if (e.validatorKey === 'isEmail') return `El ${campo} debe ser un correo válido`;
+  if (e.validatorKey === 'len') return `El ${campo} tiene un largo no permitido`;
+  return `El valor de ${campo} no es válido`;
+};
+
 // Traduce cualquier error a una respuesta HTTP uniforme
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   // JSON mal formado en el body
@@ -40,12 +64,15 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     case 'SequelizeUniqueConstraintError':
       return res.status(409).json({
         error: 'Ya existe un registro con esos datos',
-        errores: err.errors.map((e: { path: string; message: string }) => ({ campo: e.path, mensaje: e.message })),
+        errores: (err.errors ?? []).map((e: ErrorSequelize) => ({
+          campo: e.path,
+          mensaje: `Ya existe un registro con ese ${nombreCampo(e.path)}`,
+        })),
       });
     case 'SequelizeValidationError':
       return res.status(400).json({
         error: 'Datos inválidos',
-        errores: err.errors.map((e: { path: string; message: string }) => ({ campo: e.path, mensaje: e.message })),
+        errores: (err.errors ?? []).map((e: ErrorSequelize) => ({ campo: e.path, mensaje: mensajeValidacion(e) })),
       });
     case 'SequelizeForeignKeyConstraintError':
       return res.status(400).json({ error: 'Referencia a un registro que no existe' });

@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Revisar la dirección de la API
+        if: ${{ vars.API_ORIGEN == '' }}
+        run: echo "::warning::Falta la variable API_ORIGEN (Settings > Secrets and variables > Actions > Variables). Sin ella el sitio publicado no puede enviar formularios ni iniciar sesión. Ver docs/PUBLICAR_API.md"
+
       - name: Instalar dependencias del sitio (raíz del repo)
         run: npm install
 

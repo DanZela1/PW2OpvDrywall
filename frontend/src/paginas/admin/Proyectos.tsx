@@ -1,14 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../../api/cliente';
-import { mensajeError } from '../../api/errores';
+import { api } from '../../servicios/cliente';
+import { mensajeError } from '../../servicios/errores';
 import PaginaAdmin from '../../componentes/PaginaAdmin';
+import BotonEnviar from '../../componentes/BotonEnviar';
 import Etiqueta from '../../componentes/Etiqueta';
 import Mensajes from '../../componentes/Mensajes';
 import Tabla from '../../componentes/Tabla';
 import Paginacion from '../../componentes/Paginacion';
+import { ESTADOS_PROYECTO as ESTADOS, type EstadoProyecto as Estado, type RespuestaLista } from '../../tipos';
+import { nombreEstado } from '../../utils/formato';
 
-const ESTADOS = ['Cotización enviada', 'En ejecución', 'Finalizado'] as const;
-type Estado = (typeof ESTADOS)[number];
+// Cotización que todavía no tiene proyecto (opciones del selector "Cotización")
+interface CotizacionLibre {
+  id: number;
+  nombre: string;
+  tipoServicio: string;
+  estado: string;
+  proyecto: { id: number } | null;
+}
 
 interface Proyecto {
   id: number;
@@ -18,12 +27,10 @@ interface Proyecto {
   notas: string | null;
   cotizacion: { id: number; nombre: string; tipoServicio: string; estado: string } | null;
 }
-interface RespuestaLista<T> { total: number; pagina: number; limite: number; datos: T[] }
-interface Formulario { cotizacionId: string; clienteCorreo: string; estado: Estado; notas: string }
+interface Formulario { cotizacionId: string; clienteCorreo: string; estado: Estado; notas: string; comentario: string }
 
-const VACIO: Formulario = { cotizacionId: '', clienteCorreo: '', estado: 'Cotización enviada', notas: '' };
+const VACIO: Formulario = { cotizacionId: '', clienteCorreo: '', estado: 'Cotización enviada', notas: '', comentario: '' };
 const LIMITE = 10;
-const campo: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
 
 export default function Proyectos() {
   const [lista, setLista] = useState<RespuestaLista<Proyecto> | null>(null);
@@ -35,6 +42,8 @@ export default function Proyectos() {
   const [editando, setEditando] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false); // true mientras se espera a la API
+  const [libres, setLibres] = useState<CotizacionLibre[]>([]);
 
   const cargar = useCallback(() => {
     api
@@ -47,10 +56,20 @@ export default function Proyectos() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  // Cotizaciones que se pueden asociar a un proyecto nuevo: las que aún no tienen uno (y no están rechazadas)
+  const cargarLibres = useCallback(() => {
+    api
+      .get<RespuestaLista<CotizacionLibre>>('/cotizaciones', { params: { limite: 100 } })
+      .then((r) => setLibres(r.data.datos.filter((c) => !c.proyecto && c.estado !== 'rechazada')))
+      .catch(() => setLibres([]));
+  }, []);
+  useEffect(() => { cargarLibres(); }, [cargarLibres]);
+
   const limpiar = () => { setForm(VACIO); setEditando(null); };
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGuardando(true);
     setError(null);
     setAviso(null);
     try {
@@ -60,13 +79,16 @@ export default function Proyectos() {
           ...(form.cotizacionId.trim() && { cotizacionId: Number(form.cotizacionId) }),
           ...(form.clienteCorreo.trim() && { clienteCorreo: form.clienteCorreo }),
           ...(form.notas.trim() && { notas: form.notas }),
+          ...(form.comentario.trim() && { comentario: form.comentario.trim() }),
         });
-        setAviso('Proyecto creado.');
+        setAviso('Proyecto creado. Se le envió el código de seguimiento al cliente por correo.');
+        cargarLibres();
       } else {
         await api.put(`/proyectos/${editando}`, {
           clienteCorreo: form.clienteCorreo,
           estado: form.estado,
           ...(form.notas.trim() && { notas: form.notas }),
+          ...(form.comentario.trim() && { comentario: form.comentario.trim() }),
         });
         setAviso('Proyecto actualizado.');
       }
@@ -74,12 +96,14 @@ export default function Proyectos() {
       cargar();
     } catch (err) {
       setError(mensajeError(err, 'No se pudo guardar el proyecto.'));
+    } finally {
+      setGuardando(false);
     }
   };
 
   const editar = (p: Proyecto) => {
     setEditando(p.id);
-    setForm({ cotizacionId: '', clienteCorreo: p.clienteCorreo, estado: p.estado, notas: p.notas ?? '' });
+    setForm({ cotizacionId: '', clienteCorreo: p.clienteCorreo, estado: p.estado, notas: p.notas ?? '', comentario: '' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -98,36 +122,45 @@ export default function Proyectos() {
 
   return (
     <PaginaAdmin titulo="Proyectos">
-      <form onSubmit={guardar} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 30 }}>
+      <form onSubmit={guardar} className="formulario-admin">
         <h3 style={{ gridColumn: '1 / -1' }}>{editando === null ? 'Nuevo proyecto' : `Editando proyecto #${editando}`}</h3>
         {editando === null && (
-          <label style={campo}>
-            ID de la cotización
-            <input type="number" min={1} value={form.cotizacionId} onChange={(e) => setForm({ ...form, cotizacionId: e.target.value })} />
+          <label className="campo">
+            Cotización
+            <select value={form.cotizacionId} onChange={(e) => setForm({ ...form, cotizacionId: e.target.value })}>
+              <option value="">Sin cotización</option>
+              {libres.map((c) => (
+                <option key={c.id} value={c.id}>#{c.id} · {c.nombre} · {c.tipoServicio} ({nombreEstado(c.estado)})</option>
+              ))}
+            </select>
           </label>
         )}
-        <label style={campo}>
-          Correo del cliente {editando === null ? '(obligatorio si no hay cotización)' : '*'}
+        <label className="campo">
+          Correo del cliente {editando === null ? (form.cotizacionId ? '(opcional: se usa el de la cotización)' : '*') : '*'}
           <input
             type="email"
             maxLength={120}
-            required={editando !== null}
+            required={editando !== null || !form.cotizacionId}
             value={form.clienteCorreo}
             onChange={(e) => setForm({ ...form, clienteCorreo: e.target.value })}
           />
         </label>
-        <label style={campo}>
-          Estado
+        <label className="campo">
+          Etapa
           <select value={form.estado} onChange={(e) => setForm({ ...form, estado: e.target.value as Estado })}>
             {ESTADOS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <label style={{ ...campo, gridColumn: '1 / -1' }}>
-          Notas
+        <label className="campo campo--ancho">
+          Comentario para el cliente (opcional: aparece en su seguimiento y, si cambia la etapa, en el correo)
+          <textarea maxLength={500} rows={2} value={form.comentario} onChange={(e) => setForm({ ...form, comentario: e.target.value })} />
+        </label>
+        <label className="campo campo--ancho">
+          Notas internas (el cliente no las ve)
           <textarea maxLength={1000} rows={2} value={form.notas} onChange={(e) => setForm({ ...form, notas: e.target.value })} />
         </label>
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10 }}>
-          <button type="submit">{editando === null ? 'Crear proyecto' : 'Guardar cambios'}</button>
+          <BotonEnviar cargando={guardando}>{editando === null ? 'Crear proyecto' : 'Guardar cambios'}</BotonEnviar>
           {editando !== null && <button type="button" className="secundario" onClick={limpiar}>Cancelar</button>}
         </div>
       </form>
@@ -143,8 +176,8 @@ export default function Proyectos() {
           style={{ flex: '1 1 260px', padding: 8 }}
         />
         <button onClick={() => { setPagina(1); setQ(busqueda.trim()); }}>Buscar</button>
-        <select value={filtroEstado} onChange={(e) => { setPagina(1); setFiltroEstado(e.target.value); }} aria-label="Filtrar por estado">
-          <option value="">Todos los estados</option>
+        <select value={filtroEstado} onChange={(e) => { setPagina(1); setFiltroEstado(e.target.value); }} aria-label="Filtrar por etapa">
+          <option value="">Todas las etapas</option>
           {ESTADOS.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
@@ -153,7 +186,7 @@ export default function Proyectos() {
       {lista && (
         <>
           <Tabla
-            columnas={['Código', 'Correo del cliente', 'Estado', 'Cotización', 'Notas', 'Acciones']}
+            columnas={['Código', 'Correo del cliente', 'Etapa', 'Cotización', 'Notas', 'Acciones']}
             vacio="No hay proyectos."
             filas={lista.datos.map((p) => ({
               clave: p.id,

@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../api/cliente';
+import { api } from '../../servicios/cliente';
 import ErrorCampo from '../../componentes/ErrorCampo';
 import { mensajeError } from '../../tipos';
 import facebook from '../../../../assets/facebook.png';
@@ -8,6 +8,7 @@ import gmail from '../../../../assets/gmail.png';
 import tiktok from '../../../../assets/tiktok.png';
 import telefono from '../../../../assets/fon.png';
 import trabajo from '../../../../assets/job.png';
+import BotonEnviar from '../../componentes/BotonEnviar';
 
 // Datos que escribe el usuario en el formulario (POST /contacto)
 interface Datos {
@@ -150,7 +151,7 @@ export default function Contacto() {
             />
             <ErrorCampo id="contacto-mensaje-error" texto={errores.mensaje} />
 
-            <button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Enviar'}</button>
+            <BotonEnviar cargando={enviando} textoCargando="Enviando…">Enviar</BotonEnviar>
             <p
               className={`form-status ${estado ? (estado.tipo === 'ok' ? 'status-ok' : 'status-error') : ''}`}
               role="status" aria-live="polite"

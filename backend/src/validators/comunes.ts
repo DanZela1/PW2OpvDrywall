@@ -4,6 +4,53 @@ import { body, param, query, ValidationChain } from 'express-validator';
 
 type Opciones = { max?: number; requerido?: boolean };
 
+// Nombre legible de cada campo para los mensajes de error (los ve la persona en los formularios).
+// Si un campo no está en la lista, se usa "el campo <nombre>".
+// Los mensajes evitan concordar en género ("Falta la ubicación", "El teléfono debe tener...").
+const ETIQUETAS: Record<string, string> = {
+  nombre: 'el nombre',
+  correo: 'el correo',
+  telefono: 'el teléfono',
+  tipoServicio: 'el tipo de servicio',
+  ubicacion: 'la ubicación',
+  descripcion: 'la descripción',
+  mensaje: 'el mensaje',
+  experiencia: 'la experiencia',
+  texto: 'el texto',
+  titulo: 'el título',
+  pregunta: 'la pregunta',
+  respuesta: 'la respuesta',
+  categoria: 'la categoría',
+  categoriaId: 'la categoría',
+  contacto: 'el contacto',
+  direccion: 'la dirección',
+  notas: 'el texto de las notas',
+  comentario: 'el comentario',
+  codigo: 'el código',
+  clienteCorreo: 'el correo del cliente',
+  'cliente.nombre': 'el nombre del cliente',
+  'cliente.correo': 'el correo del cliente',
+  'cliente.telefono': 'el teléfono del cliente',
+  'cliente.direccion': 'la dirección del cliente',
+  precioBase: 'el precio base',
+  precioUnitario: 'el precio unitario',
+  unidad: 'la unidad',
+  estado: 'el estado',
+  rol: 'el rol',
+  activo: 'el campo activo',
+  activa: 'el campo activa',
+  leido: 'el campo leído',
+  aplicarImpuesto: 'el campo aplicarImpuesto',
+};
+const nombreCampo = (campo: string): string => ETIQUETAS[campo] ?? `el campo ${campo}`;
+/** Nombre del campo al inicio de la frase: "El teléfono" */
+const etiqueta = (campo: string): string => {
+  const n = nombreCampo(campo);
+  return n.charAt(0).toUpperCase() + n.slice(1);
+};
+/** Mensaje de campo obligatorio o vacío: "Falta la ubicación" */
+const falta = (campo: string): string => `Falta ${nombreCampo(campo)}`;
+
 export const id: ValidationChain[] = [
   param('id').isInt({ min: 1 }).withMessage('El id debe ser un entero positivo').toInt(),
 ];
@@ -32,49 +79,49 @@ export const ordenable = (campos: readonly string[]): ValidationChain[] => [
 // Campo obligatorio (debe existir) u opcional (solo se valida si viene)
 const inicio = (campo: string, requerido: boolean): ValidationChain =>
   requerido
-    ? body(campo).exists({ values: 'null' }).withMessage(`${campo} es obligatorio`).bail()
+    ? body(campo).exists({ values: 'null' }).withMessage(falta(campo)).bail()
     : body(campo).optional();
 
 export const texto = (campo: string, { max = 100, requerido = true }: Opciones = {}): ValidationChain =>
   inicio(campo, requerido)
-    .isString().withMessage(`${campo} debe ser texto`).bail()
-    .trim().notEmpty().withMessage(`${campo} no puede estar vacío`).bail()
-    .isLength({ max }).withMessage(`${campo} no puede superar ${max} caracteres`);
+    .isString().withMessage(`${etiqueta(campo)} debe ser texto`).bail()
+    .trim().notEmpty().withMessage(falta(campo)).bail()
+    .isLength({ max }).withMessage(`${etiqueta(campo)} no puede superar ${max} caracteres`);
 
 export const correo = (campo = 'correo', { requerido = true }: Opciones = {}): ValidationChain =>
   inicio(campo, requerido)
-    .isString().withMessage(`${campo} debe ser texto`).bail()
+    .isString().withMessage(`${etiqueta(campo)} debe ser texto`).bail()
     .trim().toLowerCase()
-    .isEmail().withMessage(`${campo} debe ser un correo válido`).bail()
-    .isLength({ max: 120 }).withMessage(`${campo} no puede superar 120 caracteres`);
+    .isEmail().withMessage(`${etiqueta(campo)} debe ser un correo válido`).bail()
+    .isLength({ max: 120 }).withMessage(`${etiqueta(campo)} no puede superar 120 caracteres`);
 
 export const telefono = (campo = 'telefono', { requerido = true }: Opciones = {}): ValidationChain =>
   inicio(campo, requerido)
-    .isString().withMessage(`${campo} debe ser texto`).bail()
-    .trim().matches(/^\d{8,10}$/).withMessage(`${campo} debe tener entre 8 y 10 dígitos`);
+    .isString().withMessage(`${etiqueta(campo)} debe ser texto`).bail()
+    .trim().matches(/^\d{8,10}$/).withMessage(`${etiqueta(campo)} debe tener entre 8 y 10 dígitos`);
 
 export const enumerado = (campo: string, valores: readonly string[], { requerido = true }: Opciones = {}): ValidationChain =>
-  inicio(campo, requerido).isIn(valores).withMessage(`${campo} debe ser uno de: ${valores.join(', ')}`);
+  inicio(campo, requerido).isIn(valores).withMessage(`${etiqueta(campo)} debe ser uno de: ${valores.join(', ')}`);
 
 // Número decimal (precios y cantidades). `nullable` permite enviar null para vaciar el campo.
 export const numero = (
   campo: string,
   { min = 0, max = 99999999, requerido = true, nullable = false }: { min?: number; max?: number; requerido?: boolean; nullable?: boolean } = {},
 ): ValidationChain => {
-  const base = requerido ? body(campo).exists({ values: nullable ? 'undefined' : 'null' }).withMessage(`${campo} es obligatorio`).bail() : body(campo).optional({ nullable });
+  const base = requerido ? body(campo).exists({ values: nullable ? 'undefined' : 'null' }).withMessage(falta(campo)).bail() : body(campo).optional({ nullable });
   return base
-    .isFloat({ min, max }).withMessage(`${campo} debe ser un número entre ${min} y ${max}`)
+    .isFloat({ min, max }).withMessage(`${etiqueta(campo)} debe ser un número entre ${min} y ${max}`)
     .toFloat();
 };
 
 // Entero positivo que apunta a un registro de otra tabla (categoriaId, proyectoId...)
 export const referencia = (campo: string, { requerido = false, nullable = false }: { requerido?: boolean; nullable?: boolean } = {}): ValidationChain => {
-  const base = requerido ? body(campo).exists({ values: 'null' }).withMessage(`${campo} es obligatorio`).bail() : body(campo).optional({ nullable });
-  return base.isInt({ min: 1 }).withMessage(`${campo} debe ser un entero positivo`).toInt();
+  const base = requerido ? body(campo).exists({ values: 'null' }).withMessage(falta(campo)).bail() : body(campo).optional({ nullable });
+  return base.isInt({ min: 1 }).withMessage(`${etiqueta(campo)} debe ser un entero positivo`).toInt();
 };
 
 export const booleano = (campo: string, { requerido = false }: Opciones = {}): ValidationChain =>
-  inicio(campo, requerido).isBoolean().withMessage(`${campo} debe ser true o false`).toBoolean();
+  inicio(campo, requerido).isBoolean().withMessage(`${etiqueta(campo)} debe ser true o false`).toBoolean();
 
 // En las actualizaciones (PUT) exige que se envíe al menos un campo
 // (un archivo adjunto cuenta como cambio, para poder reemplazar solo la imagen o el CV)

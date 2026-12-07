@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api/cliente';
+import { api } from '../servicios/cliente';
 import { dinero, mensajeError, type Linea, type RespuestaLista } from '../tipos';
 
 // Editor de las líneas de una cotización (servicio, material o ítem manual).

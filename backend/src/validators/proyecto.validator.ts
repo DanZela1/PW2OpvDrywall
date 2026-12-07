@@ -23,7 +23,7 @@ export const crear = [
   correo('clienteCorreo', { requerido: false }),
   body('clienteCorreo')
     .if(body('cotizacionId').not().exists())
-    .exists({ values: 'null' }).withMessage('clienteCorreo es obligatorio si no se indica cotizacionId'),
+    .exists({ values: 'null' }).withMessage('El correo del cliente es obligatorio si no se elige una cotización'),
   enumerado('estado', ESTADOS, { requerido: false }),
   texto('notas', { max: 1000, requerido: false }),
   texto('comentario', { max: 500, requerido: false }),
