@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { Op } from 'sequelize';
 import { CARPETA_IMAGENES } from '../middlewares/subida';
+import Servicio from '../models/Servicio';
+import FotoGaleria from '../models/FotoGaleria';
 
 // Carpeta assets/ de la raíz del repositorio (mismas fotos que usa el sitio estático).
 // Funciona igual desde src/ (ts-node) y desde dist/ (compilado): ambos están a la misma profundidad.
@@ -20,4 +23,22 @@ export function copiarImagenEjemplo(archivo: string, prefijo: string): string | 
   const destino = path.join(CARPETA_IMAGENES, nombre);
   if (!fs.existsSync(destino)) fs.copyFileSync(origen, destino);
   return `/uploads/imagenes/${nombre}`;
+}
+
+/**
+ * Vuelve a copiar las fotos de ejemplo que la base de datos usa y que faltan en el disco.
+ * Heroku borra los archivos subidos cada vez que reinicia la aplicación (al desplegar, al despertar
+ * y al menos una vez al día): sin esto, los servicios y la galería del seed quedarían sin imagen.
+ * Las fotos que sube el administrador no se pueden recuperar así (ver docs/PUBLICAR_HEROKU.md).
+ */
+export async function restaurarImagenesEjemplo(): Promise<void> {
+  const condicion = { imagen: { [Op.like]: '/uploads/imagenes/ejemplo-%' } };
+  const filas = [
+    ...(await Servicio.findAll({ where: condicion, attributes: ['imagen'] })),
+    ...(await FotoGaleria.findAll({ where: condicion, attributes: ['imagen'] })),
+  ];
+  for (const { imagen } of filas) {
+    const coincidencia = /^\/uploads\/imagenes\/ejemplo-([a-z]+)-(.+)$/.exec(imagen ?? '');
+    if (coincidencia) copiarImagenEjemplo(coincidencia[2], coincidencia[1]);
+  }
 }

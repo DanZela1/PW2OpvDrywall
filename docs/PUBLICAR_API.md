@@ -3,6 +3,8 @@
 Pasos para dejar la API (`backend/`) en un hosting y conectarla con el sitio y con la app React.
 Hoy la API solo corre en la computadora de cada integrante; el sitio de GitHub Pages no puede usarla hasta completar esta guía.
 
+> **¿Heroku?** Hay una guía específica que publica el sitio, la app y la API juntos en una sola dirección: [`PUBLICAR_HEROKU.md`](PUBLICAR_HEROKU.md).
+
 > **Antes de empezar:** el backend de cotizaciones, proyectos y correos debe estar estable en `main`, y el administrador
 > debe tener una contraseña propia en `ADMIN_PASSWORD` (no el valor de ejemplo de `.env.example`).
 

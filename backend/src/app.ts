@@ -1,4 +1,6 @@
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -40,6 +42,17 @@ app.use('/uploads/imagenes', express.static(CARPETA_IMAGENES, estaticos));
 app.use('/uploads/testimonios', express.static(CARPETA_TESTIMONIOS, estaticos));
 
 app.use('/api', routes);
+
+// Publicación en un solo servidor (Heroku): la misma aplicación entrega el sitio público en "/"
+// y la app React en "/app/", así todo vive en una sola dirección y no hace falta CORS.
+// Solo en producción y si ya se compilaron (npm run heroku-postbuild); en desarrollo cada parte usa su puerto.
+if (process.env.NODE_ENV === 'production') {
+  const raiz = path.join(__dirname, '..', '..');
+  const sitio = path.join(raiz, 'dist'); // npm run build (raíz)
+  const appReact = path.join(raiz, 'frontend', 'dist'); // npm run build --prefix frontend
+  if (fs.existsSync(appReact)) app.use('/app', express.static(appReact));
+  if (fs.existsSync(sitio)) app.use(express.static(sitio, { extensions: ['html'] }));
+}
 
 app.use(notFound);
 app.use(errorHandler);

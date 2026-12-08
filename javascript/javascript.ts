@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     // URL de la API: en local usa el backend de tu PC; en producción usa VITE_API_ORIGEN (dirección de la API
-    // sin /api, definida al compilar; ver docs/PUBLICAR_API.md). Si falta, el formulario avisa en vez de fallar en silencio.
+    // sin /api, definida al compilar; ver docs/PUBLICAR_API.md). Si no se define (Heroku), se usa la misma dirección del sitio.
     const API_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
         ? "http://localhost:3000"
         : (import.meta.env.VITE_API_ORIGEN as string | undefined) ?? "";

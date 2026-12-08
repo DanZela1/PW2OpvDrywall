@@ -29,9 +29,14 @@ header {
         ul {
             display: flex;
             list-style: none;
-            gap: 32px;
+            gap: 8px 32px;
             flex-wrap: wrap;
             justify-content: flex-end;
+
+            // Con 11 enlaces, en pantallas medianas se juntan un poco para que quepan en una sola fila
+            @media (min-width: 769px) and (max-width: 1500px) {
+                gap: 8px 18px;
+            }
         }
 
         a {

@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -16,7 +19,8 @@
     "predev:api": "tsx scripts/setup.ts --solo-faltantes",
     "dev:api": "concurrently -k -n sitio,api -c cyan,green \"npm run dev\" \"cross-env PORT=3000 npm run dev --prefix backend\"",
     "typecheck:all": "npm run typecheck && npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
-    "build:all": "npm run build && npm run build --prefix backend && npm run build --prefix frontend"
+    "build:all": "npm run build && npm run build --prefix backend && npm run build --prefix frontend",
+    "heroku-postbuild": "npm ci --include=dev --prefix backend && npm ci --include=dev --prefix frontend && cross-env VITE_BASE=/ npm run build && npm run build --prefix backend && cross-env VITE_API_URL=/api npm run build --prefix frontend && npm prune --omit=dev --prefix backend && rm -rf frontend/node_modules"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

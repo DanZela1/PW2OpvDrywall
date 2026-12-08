@@ -6,6 +6,7 @@
 //   - antes de `npm run dev:all` / `npm start` (predev)     -> instala lo que falte
 //   - con `npm run setup`                                   -> reinstala todo
 // En GitHub Actions (CI) no hace nada: allí solo se compila el sitio.
+// En Heroku (NODE_ENV=production) tampoco: allí lo hace el script heroku-postbuild.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ const RAIZ = process.cwd();
 const SOLO_FALTANTES = process.argv.includes('--solo-faltantes');
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-if (process.env.CI) {
+if (process.env.CI || process.env.NODE_ENV === 'production') {
   process.exit(0);
 }
 

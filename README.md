@@ -2,6 +2,10 @@
 
 Sitio web y API para OPV Drywall. El repositorio contiene el sitio público en la raíz, una API REST en `backend/` y una aplicación React en `frontend/`.
 
+> 📘 **Documentación completa** (arquitectura, base de datos, flujos de trabajo, capturas y código): [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md) · versión PDF: [`docs/DOCUMENTACION.pdf`](docs/DOCUMENTACION.pdf)
+
+> 🚀 **Publicar todo en Heroku** (sitio, app React y API en una sola dirección): [`docs/PUBLICAR_HEROKU.md`](docs/PUBLICAR_HEROKU.md)
+
 ## Cómo se publica
 
 El flujo de GitHub Pages (`.github/workflows/deploy.yml`) compila **las dos** partes del front y las publica juntas:
@@ -46,7 +50,7 @@ Para iniciar cada aplicación por separado, consulta [`docs/EJECUTAR.md`](docs/E
 - `html/`, `partials/`, `styles/`, `javascript/`, `assets/`: sitio público (Handlebars, LESS y Vite). React reutiliza `styles/` y `assets/`.
 - `backend/`: API REST con Express, TypeScript, Sequelize y MySQL.
 - `frontend/`: aplicación React con TypeScript y Vite.
-- `docs/`: carta de aceptación y documentación del equipo.
+- `docs/`: documentación completa (`DOCUMENTACION.md` y `.pdf`, con imágenes en `docs/img/`), carta de aceptación y documentación del equipo.
 
 ## Verificaciones
 

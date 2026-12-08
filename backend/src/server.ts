@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import { sequelize, crearBaseSiNoExiste } from './config/database';
 import { asegurarColumnas } from './config/columnas';
+import { restaurarImagenesEjemplo } from './utils/imagenesEjemplo';
 import './models'; // registra modelos y relaciones antes de sincronizar
 import app from './app';
 
@@ -19,8 +20,11 @@ async function iniciar(): Promise<void> {
     await sequelize.authenticate();
     await sequelize.sync(); // crea las tablas si no existen
     await asegurarColumnas(); // agrega columnas de archivos a bases ya creadas
-    console.log(`Conectado a MySQL (${process.env.DB_NAME || 'opv_drywall'})`);
-    const servidor = app.listen(PORT, () => console.log(`API corriendo en http://localhost:${PORT}`));
+    await restaurarImagenesEjemplo(); // en hostings sin disco persistente (Heroku) las fotos de ejemplo se borran al reiniciar
+    console.log(`Conectado a MySQL (${sequelize.getDatabaseName()})`);
+    const servidor = app.listen(PORT, () =>
+      console.log(`API corriendo en el puerto ${PORT} (local: http://localhost:${PORT})`),
+    );
     servidor.on('error', (error: NodeJS.ErrnoException) => {
       if (error.code === 'EADDRINUSE') {
         console.error(`El puerto ${PORT} ya está en uso por otro programa.`);
